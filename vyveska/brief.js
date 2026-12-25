@@ -1,13 +1,13 @@
 /* ============ Вывеска — бот-анкета «Подбор сайта» ============ */
 (() => {
   const ENDPOINT = 'api/brief.php';
-  const TELEGRAM = 'https://t.me/'; // запасной канал, если сервер недоступен
+  const TELEGRAM = 'https://t.me/Maxinezf'; // запасной канал, если сервер недоступен
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const TIERS = {
-    1: { name: 'Визитка', support: '15 000', key: '25 000', term: '7–10 дней' },
-    2: { name: 'Многостраничный сайт', support: '35 000', key: '55 000', term: '2–3 недели' },
-    3: { name: 'Сайт с онлайн-записью', support: '70 000', key: '110 000', term: '3–5 недель' },
+    1: { name: 'Визитка', price: '4 000', term: '7–10 дней' },
+    2: { name: 'Многостраничный сайт', price: '55 000', term: '2–3 недели' },
+    3: { name: 'Сайт с онлайн-записью', price: '110 000', term: '3–5 недель' },
   };
 
   const STEPS = [
@@ -21,8 +21,6 @@
     { key: 'colors', label: 'Цвета', type: 'palettes', ask: 'А какие цвета?' },
     { key: 'materials', label: 'Уже есть', type: 'multi', ask: 'Что у вас уже есть?',
       options: ['Логотип', 'Хорошие фото', 'Меню или прайс', 'Домен', 'Пока ничего'] },
-    { key: 'format', label: 'Формат', type: 'single', ask: 'Как вам удобнее работать?',
-      options: ['С поддержкой — дешевле на старте', 'Под ключ — всё моё, меняю сам', 'Пока не знаю'] },
     { key: 'deadline', label: 'Сроки', type: 'single', ask: 'Когда нужен сайт?',
       options: ['Как можно скорее', 'В течение месяца', 'Не горит'] },
     { key: 'wishes', label: 'Пожелания', type: 'text', optional: true,
@@ -253,18 +251,11 @@
   });
 
   /* ---------- Итог и отправка ---------- */
-  const priceLines = (t) => {
-    const f = answers.format || '';
-    if (f.startsWith('С поддержкой')) return [`от ${t.support} ₽ + 3 500 ₽/мес`];
-    if (f.startsWith('Под ключ')) return [`от ${t.key} ₽ разово`];
-    return [`с поддержкой — от ${t.support} ₽ + 3 500 ₽/мес`, `под ключ — от ${t.key} ₽`];
-  };
-
   const summaryCard = (t) => {
     const card = el('div', 'brief-sum');
     card.append(el('span', 'brief-sum__label', 'вам подойдёт'), el('strong', '', t.name));
-    priceLines(t).forEach((line) => card.append(el('span', 'brief-sum__price', line)));
     card.append(
+      el('span', 'brief-sum__price', `от ${t.price} ₽ · под ключ, разово`),
       el('span', 'brief-sum__term', `срок — ${t.term}`),
       el('span', 'brief-sum__note', 'Точную цену назову после короткой переписки. Первый экран сайта — бесплатно.')
     );
@@ -366,7 +357,7 @@
     try {
       await send({
         fields: fieldsForSend(),
-        tier: `${tier.name} · с поддержкой от ${tier.support} ₽ (+3 500 ₽/мес) · под ключ от ${tier.key} ₽`,
+        tier: `${tier.name} · под ключ от ${tier.price} ₽`,
         name: contact.name,
         contact: contact.contact,
         hp: contact.hp,

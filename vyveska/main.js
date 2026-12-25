@@ -28,26 +28,7 @@
     history.pushState(null, '', a.getAttribute('href'));
   });
 
-  /* ---------- Переключатель «С поддержкой / Под ключ» ---------- */
   const tiers = $('[data-tiers]');
-  const switchBtns = $$('[data-switch] button');
-  const setMode = (mode) => {
-    if (tiers.dataset.mode === mode) return;
-    tiers.dataset.mode = mode;
-    switchBtns.forEach((b) => b.setAttribute('aria-checked', b.dataset.mode === mode));
-    $$('[data-price]').forEach((el, i) => {
-      const swap = () => {
-        $('.price__value', el).textContent = el.dataset[mode];
-        $('.price__note', el).textContent = el.dataset[mode + 'Note'];
-      };
-      if (!animate) return swap();
-      gsap.timeline({ delay: i * 0.06 })
-        .to(el, { y: -14, opacity: 0, duration: 0.2, ease: 'power2.in' })
-        .call(swap)
-        .fromTo(el, { y: 14 }, { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out' });
-    });
-  };
-  switchBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
   /* ---------- Подсветка плиток за курсором ---------- */
   $$('[data-glow]').forEach((grid) =>
