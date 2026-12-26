@@ -37,13 +37,16 @@
   try { box = JSON.parse(new TextDecoder().decode(await open('a.bin', 'no-cache'))); }
   catch (e) { return say(e.name === 'OperationError' ? 'Ссылка неполная или уже не действует. Попросите прислать новую.' : 'Не получилось загрузить страницу. Проверьте интернет и обновите её.'); }
   const n = Math.min(Math.max(parseInt(location.search.slice(1)) || 1, 1), box.pages.length) - 1, kept = {}, get = (id) => kept[id] ||= open(id);
-  // Картинка в нескольких размерах: берём самый маленький, которого хватает этому экрану
-  const pick = (set) => {
-    const all = set.split(',').map((x) => x.split(' ')), need = (innerWidth <= 860 ? innerWidth * 1.05 : Math.max(innerWidth / 2, 700)) * devicePixelRatio * .9;
+  // Картинка в нескольких размерах: берём самый маленький, которого хватает этому экрану. Ширину считает сам браузер по sizes
+  const cut = (t) => { let d = 0; const o = ['']; for (const c of t) { d += (c === '(') - (c === ')'); if (c === ',' && !d) o.push(''); else o[o.length - 1] += c; } return o; };      // по запятым, но не внутри скобок
+  const pick = (set, sizes) => {
+    const all = set.split(',').map((x) => x.split(' ')), rule = cut(sizes).map((x) => x.trim().match(/^(\([^)]*:[^)]*\))?\s*(.+)$/)).find((x) => !x[1] || matchMedia(x[1]).matches);
+    const i = document.body.appendChild(document.createElement('i')); i.style.cssText = 'position:absolute;visibility:hidden;width:' + rule[2];
+    const need = (i.offsetWidth || innerWidth) * devicePixelRatio * .9; i.remove();
     return (all.find((x) => x[1] >= need) || all[all.length - 1])[0];
   };
-  const html = box.pages[n].replace('%css%', () => box.css).replace('%js%', () => box.js), first = html.match(/data-set="([^"]+)"/);
-  if (first) await Promise.race([get(pick(first[1])).catch(() => 0), new Promise((ok) => setTimeout(ok, 5000))]);     // первый экран показываем сразу целым
+  const html = box.pages[n].replace('%css%', () => box.css).replace('%js%', () => box.js), first = html.match(/data-sizes="([^"]+)" data-set="([^"]+)"/);
+  if (first) await Promise.race([get(pick(first[2], first[1])).catch(() => 0), new Promise((ok) => setTimeout(ok, 5000))]);     // первый экран показываем сразу целым
   document.open(); document.write(html); document.close();
   // Ссылки внутри сайта: ключ после # должен остаться в адресе
   const names = ["index.html","politika.html","soglasie.html"];
@@ -56,7 +59,7 @@
   });
   const show = async (im) => {
     const put = async (id) => { im.src = URL.createObjectURL(new Blob([await get(id)], { type: box.types[id] })); await im.decode(); };
-    try { await put(im.dataset.set ? pick(im.dataset.set) : im.dataset.p); }
+    try { await put(im.dataset.set ? pick(im.dataset.set, im.dataset.sizes) : im.dataset.p); }
     catch (e) { if (im.dataset.set) await put(im.dataset.p).catch(() => 0); }                                         // старый браузер не знает AVIF
   };
   const seen = (im) => im.getClientRects().length > 0, queue = [...document.querySelectorAll('img[data-p]')].sort((a, b) => seen(b) - seen(a));       // скрытые на этом экране картинки — последними
