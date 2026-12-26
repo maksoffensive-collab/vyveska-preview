@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<title>Закрытый показ</title>
+<link rel="icon" href="data:,">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#2b2c31;color:#e9e6de;font:18px/1.55 system-ui,Arial,sans-serif}p{max-width:23em;margin:0;padding:24px;text-align:center}</style>
+</head>
+<body>
+<p id="t">Открываю…</p>
+<noscript><p>Чтобы открыть страницу, включите JavaScript.</p></noscript>
+<script>
+(async () => {
+  const say = (t) => { document.getElementById('t').textContent = t; }, word = location.hash.slice(1), text = new TextEncoder();
+  addEventListener('hashchange', () => location.reload());
+  if (!/^[A-Za-z0-9]{32}$/.test(word)) return say('Эта страница открывается только по полной ссылке. Скопируйте её целиком, вместе с частью после знака #.');
+  if (!self.crypto || !crypto.subtle) return say('Этот браузер не может открыть страницу. Попробуйте Chrome, Safari или Яндекс Браузер.');
+  const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', text.encode(word)), 'AES-GCM', false, ['decrypt']);
+  const load = async (name, cache) => {
+    for (let i = 0; ; i++) {
+      try {
+        const r = await fetch(name, { cache });
+        if (!r.ok) throw new Error(r.status);
+        const b = await r.arrayBuffer();
+        return [b.slice(0, 12), b.slice(12)];
+      } catch (e) { if (i === 2) throw e; await new Promise((ok) => setTimeout(ok, 700 * (i + 1))); }
+    }
+  };
+  const open = async (name, cache = 'default') => {
+    const [iv, data] = await load(name, cache);
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: text.encode(name) }, key, data);
+  };
+  let box;
+  try { box = JSON.parse(new TextDecoder().decode(await open('a.bin', 'no-cache'))); }
+  catch (e) { return say(e.name === 'OperationError' ? 'Ссылка неполная или уже не действует. Попросите прислать новую.' : 'Не получилось загрузить страницу. Проверьте интернет и обновите её.'); }
+  const n = Math.min(Math.max(parseInt(location.search.slice(1)) || 1, 1), box.pages.length) - 1, kept = {}, get = (id) => kept[id] ||= open(id);
+  // Картинка в нескольких размерах: берём самый маленький, которого хватает этому экрану
+  const pick = (set) => {
+    const all = set.split(',').map((x) => x.split(' ')), need = (innerWidth <= 860 ? innerWidth * 1.05 : Math.max(innerWidth / 2, 700)) * devicePixelRatio * .9;
+    return (all.find((x) => x[1] >= need) || all[all.length - 1])[0];
+  };
+  const html = box.pages[n].replace('%css%', () => box.css).replace('%js%', () => box.js), first = html.match(/data-set="([^"]+)"/);
+  if (first) await Promise.race([get(pick(first[1])).catch(() => 0), new Promise((ok) => setTimeout(ok, 5000))]);     // первый экран показываем сразу целым
+  document.open(); document.write(html); document.close();
+  // Ссылки внутри сайта: ключ после # должен остаться в адресе
+  const names = ["index.html","politika.html","soglasie.html"];
+  document.querySelectorAll('a[href$=".html"]').forEach((a) => { const i = names.indexOf(a.getAttribute('href')); if (i >= 0) a.href = (i ? './?' + (i + 1) : './') + '#' + word; });
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]'), to = a && document.getElementById(a.getAttribute('href').slice(1));
+    if (!a) return;
+    e.preventDefault();
+    if (to) { to.scrollIntoView(); if (!to.hasAttribute('tabindex')) { to.tabIndex = -1; to.style.outline = 'none'; } to.focus({ preventScroll: true }); }
+  });
+  const show = async (im) => {
+    const put = async (id) => { im.src = URL.createObjectURL(new Blob([await get(id)], { type: box.types[id] })); await im.decode(); };
+    try { await put(im.dataset.set ? pick(im.dataset.set) : im.dataset.p); }
+    catch (e) { if (im.dataset.set) await put(im.dataset.p).catch(() => 0); }                                         // старый браузер не знает AVIF
+  };
+  const seen = (im) => im.getClientRects().length > 0, queue = [...document.querySelectorAll('img[data-p]')].sort((a, b) => seen(b) - seen(a));       // скрытые на этом экране картинки — последними
+  for (let i = 0; i < 4; i++) (async () => { while (queue.length) await show(queue.shift()); })();
+})();
+</script>
+</body>
+</html>
