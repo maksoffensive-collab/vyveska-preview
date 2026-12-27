@@ -53,13 +53,14 @@
     }));
     guests && guests.addEventListener('input', () => { if (big) big.hidden = +guests.value < +guests.max; });
 
-    // маска телефона: +7 900 000-00-00
+    // маска телефона: +7 900 000-00-00. «8 921…», «921…», «+7 921…» и городской «812 …» приходят к одному виду
     phone && phone.addEventListener('input', () => {
-      let d = phone.value.replace(/\D/g, '');
-      if (d[0] === '8') d = '7' + d.slice(1);
-      if (d[0] !== '7') d = '7' + d;
-      d = d.slice(0, 11);
-      const p = d.slice(1);
+      const s = phone.value.trim(), masked = /^\+\s*7/.test(s);
+      let p = s.replace(/\D/g, '');
+      if (!p) { phone.value = s[0] === '+' ? '+' : ''; return; }
+      if (masked || p[0] === '7') p = p.slice(1);
+      else if (p[0] === '8' && !(p.length === 10 && p[1] !== '9') && !(p.length < 11 && /^8[0-2]/.test(p))) p = p.slice(1);
+      if (masked && /^[0-2]/.test(p)) p = '8' + p; // первую «8» приняли за выход на межгород, а набирали код 812
       let out = '+7';
       if (p.length) out += ' ' + p.slice(0, 3);
       if (p.length > 3) out += ' ' + p.slice(3, 6);

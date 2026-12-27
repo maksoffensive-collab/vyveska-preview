@@ -1,0 +1,64 @@
+/* Рамка WordPress в простом режиме: меню слева и чёрная полоса в цветах «Шпиля». Сами экраны — admin.css. */
+.sh-simple{--w:236px;--ink:#191714;--ink2:#24211D;--brass:#C9A46A;--cream:#F3EEE6;--sand:#DCD4C7;--dim:#ABA295;background:#F6F3EE;color:#1F1C18;font-family:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+.sh-simple #adminmenuback,.sh-simple #adminmenuwrap,.sh-simple #adminmenu{background:var(--ink)}
+.sh-simple #collapse-menu,.sh-simple #adminmenu .wp-menu-arrow{display:none}
+
+/* меню */
+.sh-simple #adminmenu{margin:14px 0 40px}
+.sh-simple #adminmenu li.menu-top{min-height:0;border:0;margin:0}
+.sh-simple #adminmenu a.menu-top{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 16px 0 18px;color:var(--sand);font:500 15px/1.25 'Onest',system-ui,sans-serif;border-left:3px solid transparent;border-radius:0;transition:background .15s,color .15s}
+.sh-simple #adminmenu a.menu-top:hover,.sh-simple #adminmenu a.menu-top:focus{background:var(--ink2);color:var(--cream);box-shadow:none}
+.sh-simple #adminmenu a.menu-top:focus-visible{outline:2px solid #E2C48E;outline-offset:-3px}
+.sh-simple #adminmenu li.current a.menu-top,.sh-simple #adminmenu a.current.menu-top{background:var(--ink2);color:var(--cream);border-left-color:var(--brass)}
+.sh-simple #adminmenu li.menu-top>a::after,.sh-simple ul#adminmenu a.current::after{display:none}
+.sh-simple #adminmenu div.wp-menu-image{position:static;float:none;flex:none;width:22px;height:22px;margin:0;padding:0}
+.sh-simple #adminmenu div.wp-menu-image::before{content:"";display:block;width:22px;height:22px;padding:0;background:currentColor;opacity:.8;-webkit-mask:var(--i) center/22px no-repeat;mask:var(--i) center/22px no-repeat;transition:none}
+.sh-simple #adminmenu li.current div.wp-menu-image::before{background:var(--brass);opacity:1}
+.sh-simple #adminmenu div.wp-menu-image br{display:none}
+.sh-simple #adminmenu div.wp-menu-name{position:static;display:flex;flex:1;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;overflow:visible;font:inherit;hyphens:none}
+.sh-simple #adminmenu .sh-n{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--brass);color:#0F0E0D;font:600 13px/22px 'Onest',sans-serif;text-align:center;box-sizing:border-box}
+.sh-simple #adminmenu .sh-n[hidden]{display:none}
+.sh-simple #adminmenu li.wp-menu-separator{height:auto;margin:0;padding:18px 18px 6px 21px;background:none;cursor:default}
+.sh-simple #adminmenu div.separator{height:auto;margin:0;padding:0;border:0}
+.sh-simple #adminmenu div.separator::before{color:var(--dim);font:italic 400 17px/1.3 'Noto Serif Display',Georgia,serif}
+
+/* чёрная полоса */
+.sh-simple #wpadminbar{background:#0F0E0D}
+.sh-simple #wpadminbar *{font-family:'Onest',system-ui,sans-serif}
+.sh-simple #wpadminbar .ab-item,.sh-simple #wpadminbar a.ab-item{color:var(--sand);font-size:14px}
+.sh-simple #wpadminbar .ab-top-menu>li:hover>.ab-item,.sh-simple #wpadminbar .ab-top-menu>li>.ab-item:focus,.sh-simple #wpadminbar .ab-top-menu>li.hover>.ab-item{background:var(--ink2);color:var(--cream)}
+.sh-simple #wpadminbar #wp-admin-bar-sh-home>.ab-item{display:flex;align-items:center;gap:9px;padding:0 14px 0 12px;color:var(--cream);font-weight:600}
+.sh-simple #wpadminbar #wp-admin-bar-sh-home>.ab-item span{line-height:32px}
+.sh-simple #wpadminbar #wp-admin-bar-sh-user>.ab-item{padding:0 16px}
+.sh-simple #wpadminbar #wp-admin-bar-sh-user .ab-sub-wrapper{right:0;left:auto}
+.sh-simple #wpadminbar #wp-admin-bar-sh-home svg{width:26px;height:26px;color:var(--brass)}
+.sh-simple #wpadminbar #wp-admin-bar-sh-new>.ab-item{background:var(--brass);color:#0F0E0D;font-weight:600;padding:0 14px}
+.sh-simple #wpadminbar #wp-admin-bar-sh-new>.ab-item:hover,.sh-simple #wpadminbar #wp-admin-bar-sh-new:hover>.ab-item{background:#E2C48E;color:#0F0E0D}
+.sh-simple #wpadminbar .menupop .ab-sub-wrapper{background:var(--ink2);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.sh-simple #wpadminbar .ab-submenu .ab-item:hover,.sh-simple #wpadminbar .ab-submenu .ab-item:focus{color:var(--brass)}
+
+.sh-simple #wpfooter{color:#6E675E;font-size:14px}
+.sh-simple #wpfooter p{font-size:14px}
+
+@media screen and (min-width:783px){
+  .sh-simple #wpcontent,.sh-simple #wpfooter{margin-left:var(--w)!important}
+  .sh-simple #adminmenuback,.sh-simple #adminmenuwrap,.sh-simple #adminmenu,.sh-simple #adminmenu li.menu-top{width:var(--w)!important}
+  .sh-simple.sticky-menu #adminmenuwrap{position:fixed;top:32px;bottom:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3A342C transparent}
+}
+@media screen and (min-width:783px) and (max-width:1100px){.sh-simple{--w:200px}.sh-simple #adminmenu a.menu-top{gap:9px;padding-left:12px;padding-right:10px}.sh-simple #adminmenu li.wp-menu-separator{padding-left:15px}}
+@media screen and (max-width:782px){
+  .sh-simple #adminmenu a.menu-top{min-height:50px;font-size:17px;padding-left:18px}
+  .sh-simple #adminmenu{margin-top:8px;padding-bottom:90px}
+  .sh-simple .auto-fold #adminmenuwrap,.sh-simple #adminmenuwrap,.sh-simple #adminmenuback,.sh-simple #adminmenu,.sh-simple #adminmenu li.menu-top{width:270px}
+  .sh-simple #wpadminbar #wp-admin-bar-sh-home,.sh-simple #wpadminbar #wp-admin-bar-sh-user,.sh-simple #wpadminbar #wp-admin-bar-sh-site{display:block}
+  .sh-simple #wpadminbar #wp-admin-bar-sh-home>.ab-item{height:46px;padding:0 10px;font-size:17px}
+  .sh-simple #wpadminbar #wp-admin-bar-sh-user>.ab-item,.sh-simple #wpadminbar #wp-admin-bar-sh-site>.ab-item{height:46px;line-height:46px;padding:0 10px;font-size:15px}
+  .sh-simple #wpadminbar #wp-admin-bar-sh-user.hover>a.ab-item,.sh-simple #wpadminbar #wp-admin-bar-sh-user>a.ab-item:focus,.sh-simple #wpadminbar #wp-admin-bar-sh-site>a.ab-item:focus{color:var(--cream)}
+  .sh-simple #wpadminbar #wp-admin-bar-sh-user>.ab-item{max-width:calc(100vw - 292px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sh-simple #wpadminbar .ab-submenu .ab-item{font-size:16px;padding:10px 16px}
+  .sh-simple #wpfooter{display:none}
+}
+@media screen and (max-width:430px){
+  .sh-simple #wpadminbar #wp-admin-bar-sh-home>.ab-item span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .sh-simple #wpadminbar #wp-admin-bar-sh-user>.ab-item{max-width:calc(100vw - 228px)}
+}

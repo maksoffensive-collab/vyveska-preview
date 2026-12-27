@@ -1,0 +1,136 @@
+/* Первый экран «Шпиля»: облёт бюста по прокрутке (BRIEF 15.5). Прототип — ref/proto/hero-seq. Шапка над ним — blocks.css, кнопки — site.css.
+   Класс js на <html> ставит скрипт в <head>: без него — обычный неподвижный первый экран. */
+/* --h — высота экрана; --hair и --hair2 — отсюда начинаются волосы, пока шапка светлая и когда она стала тёмной полосой. Числа берёт и hero.js */
+.hero{position:relative;--h:100svh;--hair:110px;--hair2:80px}
+.js .hero:not(.is-static){height:560vh;height:560svh}
+.hero__stage{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;overflow:clip;background:var(--p9)}
+.js .hero:not(.is-static) .hero__stage{position:sticky;top:0;min-height:0}
+.hero__light{position:absolute;inset:0;will-change:opacity;background:radial-gradient(60% 75% at 72% 38%,#FDFBF7 0%,#F4EFE7 38%,#E6DDCF 70%,#CFC4B4 100%)}
+/* «прожектор гаснет»: тёмное кольцо по краям наползает к голове, потом гаснет и само поле */
+.hero__vignette{position:absolute;inset:0;opacity:0;will-change:opacity;pointer-events:none;background:radial-gradient(34% 46% at 70% 40%,rgba(15,14,13,0) 0%,rgba(15,14,13,0) 40%,rgba(15,14,13,.85) 78%,#0F0E0D 100%)}
+.sh-site .hero__title{position:absolute;left:40px;right:40px;top:26vh;color:var(--p9);will-change:transform,opacity;text-wrap:wrap}
+.hero__eyebrow{display:block;margin:0 0 14px 6px;font:500 15px/1.2 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:#3d372f}
+.hero__word{display:block;margin-left:-.04em;font:400 min(clamp(64px,12.2vw,196px),26vh)/.9 var(--serif);letter-spacing:.2em;text-transform:uppercase}
+.hero .hero__poster,.hero .hero__seq{position:absolute;inset:0;width:100%;height:100%}
+/* Картинка до холста стоит ровно там, где он нарисует первый кадр, иначе голова двоится и прыгает. Те же правила в hero.js.
+   Компьютер: волосы (.09 высоты кадра) не выше --hair; 56.25vw — высота кадра 1600×900 во всю ширину экрана.
+   Телефон: голова выше середины (focus y .42); 177.78vw — высота кадра 720×1280 */
+.hero__poster{object-fit:cover;object-position:50% max(50%,calc(var(--hair) - .09*max(var(--h),56.25vw)));transition:opacity .4s}
+.seq-ready .hero__poster{opacity:0}
+@media (max-aspect-ratio:9/10){.hero__poster{object-position:50% min(0px,calc(.5*var(--h) - .42*max(var(--h),177.78vw)))}}
+/* кольцо за головой: тонкая латунная линия и мягкое свечение; место и размер ставит скрипт */
+.hero__ring{position:absolute;left:0;top:0;width:1000px;height:1000px;opacity:0;will-change:transform,opacity;pointer-events:none;transform-origin:0 0}
+.hero__ring i{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(226,196,142,.9);box-shadow:0 0 60px 4px rgba(201,164,106,.36),inset 0 0 60px 4px rgba(201,164,106,.2)}
+.hero__ring i::after{content:"";position:absolute;inset:3.5%;border-radius:50%;border:2px solid rgba(201,164,106,.35)}
+.hero__shade,.hero__shade2{position:absolute;inset:0;pointer-events:none;opacity:0;will-change:opacity}
+.hero__shade{background:linear-gradient(90deg,rgba(15,14,13,.92) 0%,rgba(15,14,13,.7) 30%,rgba(15,14,13,0) 58%)}
+.hero__shade2{background:linear-gradient(to bottom,rgba(15,14,13,0) 52%,rgba(15,14,13,.78) 76%,rgba(15,14,13,.95) 100%)}
+
+/* тексты актов */
+.act{position:absolute;opacity:0;visibility:hidden;will-change:opacity,transform;color:var(--p3)}
+.act.is-on{visibility:visible}
+.sh-site .act h2{margin:0 0 18px;font-size:clamp(40px,4.4vw,64px);line-height:1.08}
+.sh-site .act p{margin:0 0 22px;max-width:30em}
+.sh-site .act .sh-label{margin:0 0 14px}
+.act__btns{display:flex;gap:14px;flex-wrap:wrap}
+.act--1{left:44px;bottom:9vh;max-width:560px;color:var(--p9);opacity:1;visibility:visible}
+.sh-site .act--1 .act__tag{margin:0 0 8px;font:400 40px/1.15 var(--serif)}
+.sh-site .act--1 .act__sub{margin:0 0 26px;color:#3d372f}
+.act--1 .sh-btn{background:var(--p9);color:var(--p3);border-color:var(--p9)}
+.act--1 .sh-btn:hover{background:#2a2622;color:var(--p3)}
+.act--1 .sh-btn--ghost{background:transparent;color:var(--p9);border-color:rgba(15,14,13,.55)}
+.act--1 .sh-btn--ghost:hover{background:rgba(15,14,13,.07);color:var(--p9)}
+.sh-site .act--1 .act__live{display:flex;align-items:center;gap:10px;margin:22px 0 0;font-size:16px;color:#3d372f}
+.act__live i{flex:0 0 8px;height:8px;border-radius:50%;background:#7a5d2c}
+.act--2{left:44px;top:50%;transform:translateY(-50%);max-width:520px}
+.act--3{left:50%;bottom:8vh;transform:translateX(-50%);width:min(640px,90vw);text-align:center}
+.sh-site .act--3 p,.sh-site .act--3 .sh-label{margin-left:auto;margin-right:auto}
+.act--3 .act__btns{justify-content:center}
+
+/* метки актов справа: три тонкие линии */
+.hero__acts{position:absolute;right:36px;top:50%;transform:translateY(-50%);margin:0;padding:0;list-style:none;display:grid;gap:22px;color:var(--p6);opacity:0;transition:opacity .4s}
+.hero__acts.is-on{opacity:1}
+.hero__acts li{display:flex;justify-content:flex-end}
+.hero__acts li::after{content:"";width:22px;height:1px;background:currentColor;transition:width .3s,background .3s}
+.hero__acts li.is-cur::after{width:44px;background:var(--p1)}
+.hero__load{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--p1);transform-origin:0 50%;transform:scaleX(0);opacity:.7;transition:opacity .6s}
+.hero__load.is-done{opacity:0}
+
+@media (max-width:1100px){
+  .hero__word{letter-spacing:.14em}
+}
+
+/* ---------- экран выше своей ширины: телефон и планшет стоя (кадры mob) ----------
+   Слово над головой, тексты снизу на затемнении. То же условие у картинки в hero.mustache и в hero.js. */
+@media (max-aspect-ratio:9/10){
+  .sh-site .hero__title{top:12.5svh}
+  .hero__word{font-size:clamp(72px,14vw,150px)}
+  .hero__light{background:radial-gradient(90% 60% at 55% 48%,#FDFBF7 0%,#F4EFE7 36%,#E6DDCF 64%,#CFC4B4 100%)}
+  .hero__vignette{background:radial-gradient(60% 40% at 55% 48%,rgba(15,14,13,0) 0%,rgba(15,14,13,0) 40%,rgba(15,14,13,.85) 80%,#0F0E0D 100%)}
+  .hero__shade2,.hero__acts{display:none}
+  .hero__shade{opacity:.92;background:linear-gradient(to bottom,rgba(15,14,13,0) 34%,rgba(15,14,13,.86) 60%,var(--p9) 92%)}
+  .act--1,.act--2,.act--3{left:44px;right:44px;top:auto;bottom:6svh;transform:none;max-width:none;width:auto;text-align:left}
+  .act--1{color:var(--p3)}
+  .sh-site .act--1 .act__sub,.sh-site .act--1 .act__live{color:var(--p4)}
+  .act--1 .act__live i{background:var(--p1)}
+  .act--1 .sh-btn{background:var(--p1);border-color:var(--p1);color:var(--p9)}
+  .act--1 .sh-btn:hover{background:var(--p2);color:var(--p9)}
+  .act--1 .sh-btn--ghost{background:transparent;border-color:rgba(243,238,230,.45);color:var(--p3)}
+  .act--1 .sh-btn--ghost:hover{background:rgba(243,238,230,.08);color:var(--p3)}
+  .sh-site .act--3 p,.sh-site .act--3 .sh-label{margin-left:0}
+  .act--3 .act__btns{justify-content:flex-start}
+}
+
+/* ---------- телефон ---------- */
+@media (max-width:760px){
+  .hero{--hair:62px;--hair2:66px}
+  .sh-site .hero__title{left:16px;right:16px}
+  .hero__eyebrow{font-size:15px;letter-spacing:.1em;margin-left:3px}
+  .hero__word{font-size:min(clamp(46px,15.5vw,72px),22svh)}
+  .act--1,.act--3{bottom:calc(77px + 3svh)}
+  .act--1,.act--2{left:16px}
+  .sh-site .act--1 .act__tag{font-size:32px}
+  .sh-site .act h2{font-size:34px;margin-bottom:12px}
+  .sh-site .act p{margin-bottom:16px}
+  .sh-site .act--1 .act__sub{margin-bottom:0}
+  .sh-site .act--1 .act__live{margin-top:12px}
+  .act--1 .act__btns,.act--3 .act__btns{display:none}   /* «Записаться» и «Позвонить» и так всегда внизу экрана */
+}
+@media (max-width:760px) and (max-aspect-ratio:9/10){.act--1,.act--2,.act--3{left:16px;right:16px;bottom:calc(77px + 3svh)}}
+/* невысокий экран — обычный телефон с адресной строкой и панелью браузера: текст второго акта поднимается на освещённое лицо, поэтому тень едет вместе с ним */
+@media (max-width:760px) and (max-height:760px) and (max-aspect-ratio:9/10){
+  .act--2::before{content:"";position:absolute;z-index:-1;inset:-96px -16px calc(-77px - 3svh);background:linear-gradient(to bottom,rgba(15,14,13,0),rgba(15,14,13,.8) 108px,rgba(15,14,13,.9));pointer-events:none}
+}
+
+/* ---------- невысокое окно и телефон, повёрнутый набок ----------
+   Слово и строки под ним не должны ложиться друг на друга, поэтому всё меньше, а лишнее уходит. Шапка на 520 и ниже — в одну строку (blocks.css) */
+@media (min-aspect-ratio:9/10) and (min-width:761px) and (max-height:680px){
+  .act--1{bottom:5.5vh}
+  .sh-site .act--1 .act__sub{margin-bottom:18px}
+  .sh-site .act--1 .act__live{margin-top:16px}
+}
+@media (min-aspect-ratio:9/10) and (max-height:590px){.sh-site .act--1 .act__live{display:none}}
+@media (min-aspect-ratio:9/10) and (max-height:520px){
+  .sh-site .hero__title{top:122px}
+  .hero__eyebrow{margin-bottom:8px}
+  .act--1{bottom:6svh}
+  .sh-site .act--1 .act__tag{margin-bottom:6px;font-size:32px}
+  .sh-site .act--1 .act__sub{margin-bottom:14px}
+  .act--2{top:calc(50% + 34px);max-width:42vw}
+  .sh-site .act h2{margin-bottom:10px;font-size:32px}
+  .sh-site .act .sh-label{margin-bottom:8px}
+  .sh-site .act p{margin-bottom:12px}
+}
+@media (min-aspect-ratio:9/10) and (max-height:520px) and (max-width:1180px){
+  .hero{--hair:62px;--hair2:66px}
+  .sh-site .hero__title{top:70px}
+}
+@media (min-aspect-ratio:9/10) and (max-height:520px) and (max-width:760px){
+  .sh-site .hero__title{top:66px}
+  .act--1,.act--3{bottom:calc(77px + 2svh)}
+  .sh-site .act--1 .act__sub{margin-bottom:0}
+  .act--2{top:calc(50% - 6px);max-width:47vw}
+  .sh-site .act--2 h2+p{display:none}
+  .sh-site .act h2{font-size:28px}
+}
+@media (min-aspect-ratio:9/10) and (max-height:345px){.sh-site .act--1 .act__sub,.sh-site .act--2 h2+p{display:none}}

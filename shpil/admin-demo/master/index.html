@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html class="wp-toolbar"
+	lang="ru-RU">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>window.SHPIL_DEMO={"base":"/vyveska-preview/shpil","v":"88fa1884","mods":["vitrina.js","state.js","api.js","den.js","backend.js","php-rt.js","wp-rt.js","ruki.js","mustache.js"],"admin":"master","lang":"ru","app":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/app.js"}</script><script src="/vyveska-preview/shpil/demo/pre.js?v=88fa1884"></script><link rel="stylesheet" href="/vyveska-preview/shpil/demo/demo.css?v=88fa1884">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<title>Админка (демо) — «Шпиль»</title>
+<script>
+addLoadEvent = function(func){if(typeof jQuery!=='undefined')jQuery(function(){func();});else if(typeof wpOnload!=='function'){wpOnload=func;}else{var oldonload=wpOnload;wpOnload=function(){oldonload();func();}}};
+var ajaxurl = '',
+	pagenow = 'toplevel_page_shpil',
+	typenow = '',
+	adminpage = 'toplevel_page_shpil',
+	thousandsSeparator = '&nbsp;',
+	decimalPoint = ',',
+	isRtl = 0;
+</script>
+<link rel="stylesheet" href="/vyveska-preview/shpil/wp-admin/load-styles-96449d17.css">
+<style>
+@media print { #wpadminbar { display:none; } }
+/*# sourceURL=css-inline-concat-dashicons%2Cadmin-bar%2Ccommon%2Cforms%2Cadmin-menu%2Cdashboard%2Clist-tables%2Cedit%2Crevisions%2Cmedia%2Cthemes%2Cabout%2Cnav-menus%2Cwp-pointer%2Cwidgets%2Csite-icon%2Cl10n%2Cwp-base-styles%2Cwp-tooltip%2Cbuttons */
+</style>
+<link rel="stylesheet" href="/vyveska-preview/shpil/wp-admin/css/colors/modern/colors.min.css">
+<link rel='stylesheet' id='shpil-frame-css' href='/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/css/frame.css?ver=1798351985' media='all' />
+<style id="shpil-frame-inline-css">
+@font-face{font-family:'Noto Serif Display';font-style:normal;font-weight:300 700;font-display:swap;src:url(/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/fonts/NotoSerifDisplay.woff2) format('woff2');} @font-face{font-family:'Noto Serif Display';font-style:italic;font-weight:300 700;font-display:swap;src:url(/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/fonts/NotoSerifDisplay-Italic.woff2) format('woff2');} @font-face{font-family:'Onest';font-style:normal;font-weight:400 700;font-display:swap;src:url(/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/fonts/Onest.woff2) format('woff2');}.sh-i-cal{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%206.5h14v13H5zM5%2010.5h14M9%204v4M15%204v4%27%2F%3E%3C%2Fsvg%3E")}.sh-i-clock{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2020.5a8.5%208.5%200%201%200%200-17%208.5%208.5%200%200%200%200%2017ZM12%207.5V12l3.5%202%27%2F%3E%3C%2Fsvg%3E")}
+</style>
+<link rel='stylesheet' id='shpil-admin-css' href='/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/css/admin.css?ver=1798366058' media='all' />
+<script>
+var userSettings = {"url":"/","uid":"0","time":"1798369218","secure":""};
+//# sourceURL=js-inline-concat-jquery-core%2Cjquery-migrate%2Cutils
+</script>
+<script src="/vyveska-preview/shpil/wp-admin/load-scripts-b16cb455.js"></script>
+<link rel="icon" href="/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/img/icon-512.svg?ver=1798328851" type="image/svg+xml">
+<script type="importmap">
+{"imports":{"/vyveska-preview/shpil/demo/vitrina.js":"/vyveska-preview/shpil/demo/vitrina.js?v=88fa1884","/vyveska-preview/shpil/demo/state.js":"/vyveska-preview/shpil/demo/state.js?v=88fa1884","/vyveska-preview/shpil/demo/api.js":"/vyveska-preview/shpil/demo/api.js?v=88fa1884","/vyveska-preview/shpil/demo/den.js":"/vyveska-preview/shpil/demo/den.js?v=88fa1884","/vyveska-preview/shpil/demo/backend.js":"/vyveska-preview/shpil/demo/backend.js?v=88fa1884","/vyveska-preview/shpil/demo/php-rt.js":"/vyveska-preview/shpil/demo/php-rt.js?v=88fa1884","/vyveska-preview/shpil/demo/wp-rt.js":"/vyveska-preview/shpil/demo/wp-rt.js?v=88fa1884","/vyveska-preview/shpil/demo/ruki.js":"/vyveska-preview/shpil/demo/ruki.js?v=88fa1884","/vyveska-preview/shpil/demo/mustache.js":"/vyveska-preview/shpil/demo/mustache.js?v=88fa1884","/vyveska-preview/shpil/demo/admin.js":"/vyveska-preview/shpil/demo/admin.js?v=88fa1884","/vyveska-preview/shpil/demo/pay.js":"/vyveska-preview/shpil/demo/pay.js?v=88fa1884","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/account.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/account.js?ver=1798346936","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/app.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/app.js?ver=1798357900","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/catalog.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/catalog.js?ver=1798341499","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/certs.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/certs.js?ver=1798340516","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/docs.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/docs.js?ver=1798340699","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/frame.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/frame.js?ver=1798361283","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/gallery.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/gallery.js?ver=1798338615","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/home.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/home.js?ver=1798357809","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/journal.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/journal.js?ver=1798356729","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/letters.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/letters.js?ver=1798340506","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/lib.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/lib.js?ver=1798356729","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/masters.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/masters.js?ver=1798336907","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/me.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/me.js?ver=1798357809","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/new.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/new.js?ver=1798337144","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/notify.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/notify.js?ver=1798337657","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/products.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/products.js?ver=1798336995","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/promos.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/promos.js?ver=1798337164","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/rules.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/rules.js?ver=1798339484","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/sales.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/sales.js?ver=1798357809","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/schedule.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/schedule.js?ver=1798351675","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/services.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/services.js?ver=1798336774","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/texts.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/texts.js?ver=1798364364","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/visit.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/admin/visit.js?ver=1798357809","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/lib/hooks.module.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/lib/hooks.module.js?ver=1794430969","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/lib/htm.module.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/lib/htm.module.js?ver=1794430969","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/lib/phone.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/lib/phone.js?ver=1798340452","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/lib/preact.module.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/lib/preact.module.js?ver=1794430969","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/engine/engine.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/engine/engine.js?ver=1798355144","/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/engine/mustache.js":"/vyveska-preview/shpil/wp-content/plugins/shpil-site/assets/js/engine/mustache.js?ver=1798355144"}}
+</script>
+				<style>
+			#wp-admin-bar-rank-math .rank-math-icon {
+				display: inline-block;
+				top: 6px;
+				position: relative;
+				padding-right: 10px;
+				max-width: 20px;
+			}
+			#wp-admin-bar-rank-math .rank-math-icon svg {
+				fill-rule: evenodd;
+				fill: #dedede;
+			}
+			#wp-admin-bar-rank-math:hover .rank-math-icon svg {
+				fill-rule: evenodd;
+				fill: #00b9eb;
+			}
+			#adminmenu #toplevel_page_rank-math:not(.wp-has-submenu) {
+				display: none;
+			}
+			.multisite.network-admin #toplevel_page_rank-math {
+				display: block;
+			}
+			#adminmenu #toplevel_page_rank-math a[href$='https://rankmath.com/pricing/?utm_source=Plugin&utm_medium=upgrade-dashboard-notifications-menu&utm_campaign=WP'],
+			#adminmenu #toplevel_page_rank-math a[href$='https://rankmath.com/pricing/?utm_source=Plugin&utm_medium=upgrade-dashboard-notifications-menu&utm_campaign=WP']:hover,
+			#adminmenu #toplevel_page_rank-math a[href$='https://rankmath.com/pricing/?utm_source=Plugin&utm_medium=upgrade-dashboard-notifications-menu&utm_campaign=WP']:focus {
+				background-color: #10AC84;
+				color: #fff;
+			}
+		</style>
+					<meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
+<body class="wp-admin wp-core-ui no-js sh-simple sh-app toplevel_page_shpil auto-fold admin-bar branch-7-1 version-7-1-4 admin-color-modern locale-ru-ru no-customize-support svg wp-theme-kadence">
+<script>
+	document.body.className = document.body.className.replace('no-js','js');
+</script>
+
+
+<div id="wpwrap">
+
+<div id="adminmenumain" role="navigation" aria-label="Главное меню">
+<a href="#wpbody-content" class="screen-reader-shortcut">Перейти к основному содержимому</a>
+<a href="#wp-toolbar" class="screen-reader-shortcut">Перейти к верхней панели</a>
+<div id="adminmenuback"></div>
+<div id="adminmenuwrap">
+<ul id="adminmenu">
+
+
+	<li class="wp-first-item current menu-top sh-i-cal menu-top-first" id="sh-m-home">
+	<a href="/vyveska-preview/shpil/admin-demo/master/#/" class="wp-first-item current menu-top sh-i-cal menu-top-first" aria-current="page"><div class='wp-menu-image dashicons-before' aria-hidden='true'><br /></div><div class='wp-menu-name'>Мои записи</div></a></li>
+	<li class="wp-not-current-submenu menu-top sh-i-clock menu-top-last" id="sh-m-schedule">
+	<a href="/vyveska-preview/shpil/admin-demo/master/#/schedule" class="wp-not-current-submenu menu-top sh-i-clock menu-top-last" ><div class='wp-menu-image dashicons-before' aria-hidden='true'><br /></div><div class='wp-menu-name'>Мой график</div></a></li><li id="collapse-menu" class="hide-if-no-js"><button type="button" id="collapse-button" aria-label="Свернуть главное меню" aria-expanded="true"><span class="collapse-button-icon" aria-hidden="true"></span><span class="collapse-button-label">Свернуть меню</span></button></li></ul>
+</div>
+</div>
+<div id="wpcontent">
+
+		<div id="wpadminbar" class="nojq nojs">
+						<div class="quicklinks" id="wp-toolbar" role="navigation" aria-label="Верхняя панель">
+				<ul role='menu' id='wp-admin-bar-root-default' class="ab-top-menu"><li role='group' id='wp-admin-bar-menu-toggle'><a class='ab-item' role="menuitem" href='#'><span class="ab-icon" aria-hidden="true"></span><span class="screen-reader-text">Меню</span></a></li><li role='group' id='wp-admin-bar-sh-home'><a class='ab-item' role="menuitem" href="/vyveska-preview/shpil/admin-demo/master/#/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><mask id=""><rect width="1000" height="1000" fill="#fff"/><rect x="467.2" y="77.5" width="65.6" height="75.0" fill="#000"/></mask><circle cx="500.0" cy="500.0" r="400.0" fill="none" stroke="currentColor" stroke-width="7.50" mask="url(#)"/><circle cx="500.0" cy="500.0" r="370.0" fill="none" stroke="currentColor" stroke-width="3.20" mask="url(#)"/><g fill="currentColor" transform="translate(258.2 708.0) scale(0.44818 -0.44818)"><path d="M39 0V10H52Q79 10 97.5 18.0Q116 26 125.0 42.0Q134 58 134 82V636Q134 659 125.0 674.0Q116 689 97.5 696.5Q79 704 52 704H39V714H330V704H317Q290 704 271.5 696.0Q253 688 244.0 672.0Q235 656 235 632V10H489V632Q489 656 480.0 672.0Q471 688 453.0 696.0Q435 704 407 704H405V714H674V704H672Q645 704 627.0 696.5Q609 689 599.5 674.0Q590 659 590 636V10H845V632Q845 656 836.0 672.0Q827 688 809.0 696.0Q791 704 763 704H750V714H1041V704H1028Q1001 704 983.0 696.5Q965 689 955.5 674.0Q946 659 946 636V82Q946 58 955.5 42.0Q965 26 983.0 18.0Q1001 10 1028 10H1041V0Z"/><path d="M453.6,714.0H625.4V730.2H453.6ZM511.7,730.2L527.8,1218.6L551.2,1218.6L567.3,730.2ZM526.7,1218.6L539.5,1428.0L552.3,1218.6ZM499.1,1218.6C499.1,1241.0 517.2,1259.0 539.5,1259.0C561.8,1259.0 579.9,1241.0 579.9,1218.6C579.9,1196.3 561.8,1178.2 539.5,1178.2C517.2,1178.2 499.1,1196.3 499.1,1218.6Z"/></g></svg><span>Шпиль</span></a></li><li role='group' id='wp-admin-bar-sh-site'><a class='ab-item' role="menuitem" href='/vyveska-preview/shpil/' target='_blank'>Открыть сайт</a></li></ul><ul role='menu' id='wp-admin-bar-top-secondary' class="ab-top-secondary ab-top-menu"><li role='group' id='wp-admin-bar-sh-user' class="menupop"><a class='ab-item' role="menuitem" aria-expanded="false" href="/vyveska-preview/shpil/admin-demo/master/#/account">Глеб</a><div class="ab-sub-wrapper"><ul role='menu' id='wp-admin-bar-sh-user-default' class="ab-submenu"><li role='group' id='wp-admin-bar-sh-pass'><a class='ab-item' role="menuitem" href="/vyveska-preview/shpil/admin-demo/master/#/account">Мой вход и пароль</a></li><li role='group' id='wp-admin-bar-sh-exit'><a class='ab-item' role="menuitem" href="/vyveska-preview/shpil/">Выйти</a></li></ul></div></li></ul>			</div>
+		</div>
+
+		
+<div id="wpbody" role="main">
+
+<div id="wpbody-content">
+		<div id="screen-meta" class="metabox-prefs">
+
+			<div id="contextual-help-wrap" class="hidden no-sidebar" tabindex="-1" aria-label="Вкладка контекстной помощи">
+				<div id="contextual-help-back"></div>
+				<div id="contextual-help-columns">
+					<div class="contextual-help-tabs">
+						<ul>
+												</ul>
+					</div>
+
+					
+					<div class="contextual-help-tabs-wrap">
+											</div>
+				</div>
+			</div>
+				</div>
+		<div class="dm-box" data-demo><p>Это песочница. Пробуйте что угодно: настоящий сайт не изменится.</p><nav class="dm-box__w" aria-label="Кто вошёл"><a href="/vyveska-preview/shpil/admin-demo/">владелец</a><a href="/vyveska-preview/shpil/admin-demo/master/" aria-current="page" data-dm-master>мастер</a></nav><button type="button" data-dm-reset>Сбросить всё</button></div>
+<div id="shpil-app" class="a-app"><p class="a-boot">Загружаем…</p><noscript><p class="a-boot">Чтобы работать с админкой, включите в браузере JavaScript.</p></noscript></div>
+<div class="clear"></div></div><!-- wpbody-content -->
+<div class="clear"></div></div><!-- wpbody -->
+<div class="clear"></div></div><!-- wpcontent -->
+
+<div id="wpfooter" role="contentinfo">
+		<p id="footer-left" class="alignleft">
+		Сайт сделала студия «Вывеска». Что-то не получается — напишите нам.	</p>
+	<p id="footer-upgrade" class="alignright">
+			</p>
+	<div class="clear"></div>
+</div>
+				<script src="/vyveska-preview/shpil/wp-admin/load-scripts-7a3d64cb.js"></script>
+<script src="/vyveska-preview/shpil/wp-includes/js/dist/i18n.min.js"></script>
+<script src="/vyveska-preview/shpil/wp-includes/js/dist/a11y.min.js"></script>
+<script id="common-js-translations">
+( function( domain, translations ) {
+	var localeData = translations.locale_data[ domain ] || translations.locale_data.messages;
+	localeData[""].domain = domain;
+	wp.i18n.setLocaleData( localeData, domain );
+} )( "default", {"translation-revision-date":"2026-09-22 15:00:03+0000","generator":"GlotPress\/4.1.0","domain":"messages","locale_data":{"messages":{"":{"domain":"messages","plural-forms":"nplurals=3; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 1 : 2);","lang":"ru"},"%s content decision is still required before you can delete.":["\u0414\u043b\u044f \u0441\u043e\u0434\u0435\u0440\u0436\u0438\u043c\u043e\u0433\u043e (%s) \u0432\u0441\u0451 \u0435\u0449\u0451 \u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044f \u043f\u0440\u0438\u044f\u0442\u0438\u0435 \u0440\u0435\u0448\u0435\u043d\u0438\u044f \u043f\u0435\u0440\u0435\u0434 \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u0435\u043c.","\u0414\u043b\u044f \u0441\u043e\u0434\u0435\u0440\u0436\u0438\u043c\u043e\u0433\u043e (%s) \u0432\u0441\u0451 \u0435\u0449\u0451 \u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044f \u043f\u0440\u0438\u044f\u0442\u0438\u0435 \u0440\u0435\u0448\u0435\u043d\u0438\u044f \u043f\u0435\u0440\u0435\u0434 \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u0435\u043c.","\u0414\u043b\u044f \u0441\u043e\u0434\u0435\u0440\u0436\u0438\u043c\u043e\u0433\u043e (%s) \u0432\u0441\u0451 \u0435\u0449\u0451 \u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044f \u043f\u0440\u0438\u044f\u0442\u0438\u0435 \u0440\u0435\u0448\u0435\u043d\u0438\u044f \u043f\u0435\u0440\u0435\u0434 \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u0435\u043c."],"Please select a bulk action to perform.":["\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043c\u0430\u0441\u0441\u043e\u0432\u043e\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0435 \u0434\u043b\u044f \u0432\u044b\u043f\u043e\u043b\u043d\u0435\u043d\u0438\u044f."],"Screen Options updated.":["\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u044d\u043a\u0440\u0430\u043d\u0430 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u044b."],"%1$s is deprecated since version %2$s with no alternative available.":["%1$s \u0441 \u0432\u0435\u0440\u0441\u0438\u0438 %2$s \u0441\u0447\u0438\u0442\u0430\u0435\u0442\u0441\u044f \u0443\u0441\u0442\u0430\u0440\u0435\u0432\u0448\u0435\u0439, \u0431\u0435\u0437 \u0430\u043b\u044c\u0442\u0435\u0440\u043d\u0430\u0442\u0438\u0432\u044b \u0434\u043b\u044f \u0437\u0430\u043c\u0435\u043d\u044b."],"%1$s is deprecated since version %2$s! Use %3$s instead.":["%1$s \u0441 \u0432\u0435\u0440\u0441\u0438\u0438 %2$s \u0441\u0447\u0438\u0442\u0430\u0435\u0442\u0441\u044f \u0443\u0441\u0442\u0430\u0440\u0435\u0432\u0448\u0435\u0439! \u0418\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0439\u0442\u0435 %3$s."],"Please select at least one item to perform this action on.":["\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0445\u043e\u0442\u044f \u0431\u044b \u043e\u0434\u0438\u043d \u044d\u043b\u0435\u043c\u0435\u043d\u0442 \u0434\u043b\u044f \u0441\u043e\u0432\u0435\u0440\u0448\u0435\u043d\u0438\u044f \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044f."],"Expand Main menu":["\u0420\u0430\u0437\u0432\u0435\u0440\u043d\u0443\u0442\u044c \u0433\u043b\u0430\u0432\u043d\u043e\u0435 \u043c\u0435\u043d\u044e"],"Dismiss this notice.":["\u0421\u043a\u0440\u044b\u0442\u044c \u044d\u0442\u043e \u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u0435."],"You are about to permanently delete these items from your site.\nThis action cannot be undone.\n'Cancel' to stop, 'OK' to delete.":["\u0412\u044b \u0441\u043e\u0431\u0438\u0440\u0430\u0435\u0442\u0435\u0441\u044c \u043d\u0430\u0432\u0441\u0435\u0433\u0434\u0430 \u0443\u0434\u0430\u043b\u0438\u0442\u044c \u044d\u0442\u0438 \u044d\u043b\u0435\u043c\u0435\u043d\u0442\u044b \u0441 \u0441\u0430\u0439\u0442\u0430.\n\u042d\u0442\u043e \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0435 \u043d\u0435 \u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043e\u0442\u043c\u0435\u043d\u0435\u043d\u043e.\n '\u041e\u0442\u043c\u0435\u043d\u0430' \u0434\u043b\u044f \u043e\u0442\u043c\u0435\u043d\u044b, 'OK' \u0434\u043b\u044f \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u044f."],"Collapse Main menu":["\u0421\u0432\u0435\u0440\u043d\u0443\u0442\u044c \u0433\u043b\u0430\u0432\u043d\u043e\u0435 \u043c\u0435\u043d\u044e"]}},"comment":{"reference":"wp-admin\/js\/common.js"}} );
+//# sourceURL=common-js-translations
+</script>
+<script src="/vyveska-preview/shpil/wp-admin/js/common.min.js"></script>
+<script src="/vyveska-preview/shpil/wp-includes/js/hoverintent-js.min.js"></script>
+<script src="/vyveska-preview/shpil/wp-includes/js/admin-bar.min.js"></script>
+
+<div class="clear"></div></div><!-- wpwrap -->
+<script>if(typeof wpOnload==='function')wpOnload();</script>
+<script type="module">SHPIL_DEMO.core(); import("/vyveska-preview/shpil/demo/admin.js")</script>
+</body>
+</html>

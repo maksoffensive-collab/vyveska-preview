@@ -1,0 +1,92 @@
+/* Слой витрины: полоса «Демо-версия», подсказки, «Что получит барбершоп», песочница админки, страницы /foto/ и /oplata-demo/. В плагин не попадает. */
+.dm-bar,.dm-news,.dm-dlg,.dm-box,.dm-foot{font:400 15px/1.45 Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.dm-wait main,.dm-wait .sh-foot{visibility:hidden}
+
+/* ---------- полоса ---------- */
+.dm-bar{position:relative;z-index:52;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:40px;padding:0 max(var(--gap,24px),calc((100% - 1240px)/2));background:#24211D;color:#DCD4C7}
+.dm-bar a{flex:none;display:flex;align-items:center;min-height:40px;color:#E2C48E;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.dm-bar a:hover{color:#F3EEE6}
+.dm-bar .dm-s{display:none}
+.dm-hero .sh-top--hero{top:var(--dm,40px)}
+.js .dm-hero .sh-top2{top:calc(40px + var(--dm,40px))}
+@media (min-width:761px) and (max-width:1180px) and (max-height:520px){.js .dm-hero .sh-top2{top:var(--dm,40px)}}
+/* невысокое окно: полоса сдвигает первый экран вниз, и его нижняя строка ушла бы за край */
+@media (min-aspect-ratio:9/10) and (max-height:680px){.dm-hero .act--1{margin-bottom:var(--dm,40px)}}
+@media (min-aspect-ratio:9/10) and (max-height:430px){.dm-hero .act--1 .act__sub{display:none}}
+@media (min-aspect-ratio:9/10) and (max-height:330px){.dm-hero .hero__eyebrow{display:none}}
+@media (max-width:900px){.dm-bar .dm-l{display:none}.dm-bar .dm-s{display:inline}}
+.dm-foot{margin:0;padding:18px var(--gap,24px) 26px;background:#0F0E0D;color:#ABA295;text-align:center}
+.dm-foot a{color:#E2C48E;text-underline-offset:4px}
+
+/* ---------- подсказка ---------- */
+.dm-dlg.dm-dlg{box-sizing:border-box;width:min(430px,calc(100vw - 32px));max-width:none;margin:auto;padding:28px 28px 26px;border:1px solid #3A342C;border-radius:6px;background:#191714;color:#F3EEE6;font-size:16px}
+.dm-dlg::backdrop{background:rgba(15,14,13,.62)}
+.dm-dlg.dm-dlg h2{margin:0 0 12px;color:inherit;font:400 27px/1.2 'Noto Serif Display',Georgia,serif}
+.dm-dlg.dm-dlg p{max-width:none;margin:0;font-size:16px;line-height:1.55;color:inherit}
+.dm-dlg button{min-height:48px;margin:20px 10px 0 0;padding:0 28px;border:1px solid #C9A46A;border-radius:999px;background:#C9A46A;color:#0F0E0D;font:500 16px/1 Onest,system-ui,sans-serif;cursor:pointer}
+.dm-dlg .dm-dlg__no{background:none;color:inherit}
+
+/* ---------- «Что получит барбершоп» ---------- */
+.dm-news{position:fixed;right:24px;bottom:24px;z-index:210;box-sizing:border-box;width:390px;max-width:calc(100vw - 24px);padding:22px 24px 24px;border:1px solid #C9A46A;border-radius:6px;background:#191714;color:#F3EEE6;box-shadow:0 18px 60px rgba(0,0,0,.55);opacity:0;transform:translateY(18px);transition:opacity .35s,transform .35s}
+.dm-news.is-on{opacity:1;transform:none}
+dialog .dm-news{right:auto;left:24px}
+.dm-news p{margin:0}
+.dm-news .dm-news__h{padding-right:36px;font:400 24px/1.2 'Noto Serif Display',Georgia,serif}
+.dm-news__x{position:absolute;right:6px;top:8px;width:44px;height:44px;border:0;background:none;color:#ABA295;font:300 28px/1 Onest,system-ui,sans-serif;cursor:pointer}
+.dm-news__x:hover{color:#F3EEE6}
+.dm-news__tg{margin:14px 0;padding:12px 16px 14px;border-radius:14px 14px 14px 3px;background:#2B2722}
+.dm-news__tg b{display:block;margin-bottom:4px;color:#C9A46A;font-weight:500}
+.dm-news__tg p{white-space:pre-line;overflow-wrap:anywhere}
+.dm-news .dm-news__m{color:#DCD4C7}
+.dm-news__go{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:16px;border-radius:999px;background:#C9A46A;color:#0F0E0D;font-weight:500;font-size:16px;text-decoration:none}
+.dm-news__go:hover{background:#E2C48E}
+.dm-bar a:focus-visible,.dm-news a:focus-visible,.dm-news button:focus-visible,.dm-dlg button:focus-visible{outline:2px solid #E2C48E;outline-offset:3px}
+
+/* ---------- песочница в админке ---------- */
+.dm-box{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;box-sizing:border-box;margin:22px 32px 0;padding:12px 16px 12px 20px;border:1px solid #C9A46A;border-radius:6px;background:#FBF3E2;color:#1F1C18}
+.dm-box p{margin:0 auto 0 0;font-size:15px;line-height:1.45}
+.dm-box__w{display:flex;overflow:hidden;border:1px solid #CFC5B4;border-radius:999px;background:#fff}
+.dm-box__w a{display:flex;align-items:center;min-height:42px;padding:0 17px;color:#1F1C18;font-size:15px;text-decoration:none}
+.dm-box__w a:hover{color:#1F1C18;background:#F6F1E7}
+.dm-box__w a[aria-current]{background:#EFDDBB}
+.dm-box button{min-height:44px;padding:0 6px;border:0;background:none;color:#1F1C18;font:400 15px/1 Onest,system-ui,sans-serif;text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+.dm-box a:focus-visible,.dm-box button:focus-visible{outline:2px solid #1F1C18;outline-offset:-3px;box-shadow:none}
+.wp-admin .dm-dlg{border-color:#E4DED4;background:#fff;color:#1F1C18}
+.wp-admin .dm-dlg button{border-color:#1F1C18;background:#1F1C18;color:#fff}
+.wp-admin .dm-dlg .dm-dlg__no{background:none;color:#1F1C18}
+
+/* ---------- «Источники фото» и «оплата» ---------- */
+.dm-page{margin:0;background:#0F0E0D;color:#F3EEE6;font:400 17px/1.6 Onest,system-ui,sans-serif}
+.dm-page main{box-sizing:border-box;max-width:1060px;margin:0 auto;padding:34px 24px 80px}
+.dm-page h1{margin:26px 0 14px;font:400 clamp(34px,5vw,52px)/1.12 'Noto Serif Display',Georgia,serif}
+.dm-page p{max-width:660px;margin:0 0 14px;color:#DCD4C7}
+.dm-page a{color:#E2C48E;text-underline-offset:4px}
+.dm-page .sh-btn{color:#0F0E0D}
+.dm-back{display:inline-flex;align-items:center;min-height:44px}
+.dm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:26px;margin:36px 0 0;padding:0;list-style:none}
+.dm-list li{border-top:1px solid #3A342C;padding-top:18px}
+.dm-list img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 25%;margin-bottom:14px;background:#191714}
+.dm-list h2{margin:0 0 6px;font:500 18px/1.35 Onest,system-ui,sans-serif}
+.dm-list p{margin:0;font-size:15px;line-height:1.5}
+.dm-list a{display:inline-block;padding:3px 0}
+.dm-pay{max-width:560px!important;padding-top:10vh!important}
+.dm-pay button:disabled{opacity:.6}
+.dm-pay__b{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:28px}
+
+@media (max-width:760px){
+  .dm-bar{gap:12px;min-height:44px;padding:0 16px}
+  .dm-bar a{min-height:44px}
+  .dm-hero .sh-top--hero{top:var(--dm,44px)}
+  .dm-hero .act--1{margin-bottom:var(--dm,44px)}      /* текст внизу первого экрана не должен уйти под кнопки */
+  .dm-news,dialog .dm-news{left:12px;right:12px;bottom:12px;width:auto;max-width:none;padding:18px 18px 18px}
+  .dm-news .dm-news__h{font-size:22px}
+  .dm-news__tg{margin:10px 0}
+  .dm-news__go{margin-top:12px}
+  .dm-foot{padding-bottom:96px}
+  .dm-box{gap:6px 10px;margin:14px 16px 0;padding:12px 13px 8px}
+  .dm-box p{flex-basis:100%}
+  .dm-box__w a{padding:0 11px}
+  .dm-box button{margin-left:auto;padding:0 2px}
+}
+@media (prefers-reduced-motion:reduce){.dm-news{transition:none}}
+@media print{.dm-bar,.dm-news,.dm-foot{display:none!important}}

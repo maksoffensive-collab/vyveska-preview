@@ -1,0 +1,20 @@
+/* Страница сайта в рамке раздела «Тексты»: рамки вокруг текста и неподвижный первый экран. Работает только с ?shpil_edit=1. */
+html{scroll-behavior:auto!important}
+.xe-can,.xe-can *{cursor:pointer!important}
+.xe-box{position:absolute;z-index:9998;border-radius:3px;pointer-events:none}
+.xe-hot{outline:2px dashed #C9A46A;background:rgba(201,164,106,.1)}
+.xe-on{outline:3px solid #C9A46A;box-shadow:0 0 0 6px rgba(201,164,106,.25)}
+.hero{--h:800px}
+.sh-site .hero__stage{height:800px;min-height:0}
+.sh-site .hero__title{top:26%}
+.act--1{bottom:9%}
+.xe-acts{display:grid;grid-template-columns:1fr 1fr;gap:48px;padding:52px 44px 60px;background:var(--p9)}
+.sh-site .xe-acts .act{position:static;width:auto;max-width:none;opacity:1;visibility:visible;transform:none;text-align:left}
+.sh-site .xe-acts .act::before{position:static;z-index:auto;display:block;margin-bottom:18px;background:none;color:var(--p6);font:400 15px/1.4 var(--sans)}
+.xe-acts .act--2::before{content:"Второй кадр: появится, когда листают вниз"}
+.xe-acts .act--3::before{content:"Третий кадр: ещё ниже"}
+.sh-site .xe-acts .act--3 p{margin-left:0}
+.sh-site .xe-acts .act__btns{justify-content:flex-start}
+.sh-screen>*{display:none}
+.sh-screen::before{content:"Здесь стоит форма. Её подписи меняет студия.";display:block;padding:60px 24px;border:1px dashed var(--line,#3A342C);color:var(--p5);text-align:center}
+@media (max-width:760px){.hero{--h:620px}.sh-site .hero__stage{height:620px}.sh-site .hero__title{top:12.5%}.act--1{bottom:36px}.xe-acts{grid-template-columns:minmax(0,1fr);padding:36px 16px}}

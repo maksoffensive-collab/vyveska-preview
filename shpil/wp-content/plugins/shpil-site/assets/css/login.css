@@ -1,0 +1,28 @@
+/* Страница входа: цвета сайта, крупные поля. */
+body.login{background:#0F0E0D;color:#DCD4C7;font:400 17px/1.5 'Onest',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+.login :not(.dashicons){font-family:inherit}
+.login #login{width:min(400px,100% - 40px);padding:7vh 0 40px}
+.login h1 a{width:112px;height:112px;margin-bottom:22px;background-size:112px;border-radius:50%}
+.login form{margin-top:0;padding:30px 28px;border:1px solid #3A342C;border-radius:2px;background:#191714;box-shadow:none}
+.login label{color:#DCD4C7;font-size:16px}
+.login form .input,.login input[type=text],.login input[type=password],.login input[type=email]{min-height:50px;margin:6px 0 18px;padding:6px 14px;border:1px solid #6E675E;border-radius:2px;background:#0F0E0D;color:#F3EEE6;font-size:18px;box-shadow:none}
+.login form .input:focus,.login input:focus{border-color:#C9A46A;box-shadow:0 0 0 1px #C9A46A;outline:none}
+.login .button.wp-hide-pw{min-height:50px;min-width:46px;margin-top:6px;color:#C9A46A}
+.login .button.wp-hide-pw:focus{border-color:#C9A46A;box-shadow:none}
+.login .button-primary{float:none!important;width:100%;min-height:52px!important;margin-top:18px!important;border:1px solid #C9A46A!important;border-radius:999px!important;background:#C9A46A!important;color:#0F0E0D!important;font-size:17px!important;font-weight:500;text-shadow:none!important}
+.login .button-primary:hover,.login .button-primary:focus{border-color:#E2C48E!important;background:#E2C48E!important;box-shadow:none!important}
+.login .button-secondary:not(.wp-hide-pw),.login .button.wp-generate-pw{min-height:44px;padding:0 18px;border:1px solid #6E675E;border-radius:999px;background:transparent;color:#DCD4C7;font-size:16px;font-weight:500}
+.login .button-secondary:not(.wp-hide-pw):hover,.login .button-secondary:not(.wp-hide-pw):focus,.login .button.wp-generate-pw:hover,.login .button.wp-generate-pw:focus{border-color:#C9A46A;background:transparent;color:#E2C48E;box-shadow:none}
+.login .forgetmenot{float:none!important}
+.login input[type=checkbox]{border-color:#857C70;background:#0F0E0D}
+.login input[type=checkbox]:checked::before{filter:sepia(1) saturate(2)}
+.login #nav,.login #backtoblog{padding:0;text-align:center;font-size:16px}
+.login #nav a,.login #backtoblog a,.login .privacy-policy-link{color:#ABA295}
+.login #nav a:hover,.login #backtoblog a:hover{color:#E2C48E}
+.login .message,.login .notice,.login .success,.login #login_error{border:0;border-left:3px solid #C9A46A;border-radius:2px;background:#24211D;color:#F3EEE6;box-shadow:none;font-size:16px}
+.login #login_error{border-left-color:#E0957F}
+.login #login_error a,.login .message a,.login .notice a{color:#E2C48E}
+.login .language-switcher,.login .dashicons-translation{display:none}
+.login #pass-strength-result{border-radius:2px;color:#1F1C18}
+.login .description,.login .indicator-hint{color:#ABA295;font-size:15px}
+.login a:focus{color:#E2C48E;box-shadow:0 0 0 2px #C9A46A}

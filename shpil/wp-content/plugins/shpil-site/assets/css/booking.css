@@ -1,0 +1,83 @@
+/* Окно записи (assets/js/site/booking.js). Кнопки, поля, дни и время — общие, из site.css. */
+.bk{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--p4);font:400 18px/1.55 var(--sans);text-align:left;overflow:hidden}
+.bk[open]{display:flex;justify-content:flex-end}
+.bk::backdrop{background:rgba(8,7,6,.68);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.bk__panel{position:relative;display:flex;flex-direction:column;width:min(660px,100%);height:100%;background:var(--p8);border-left:1px solid var(--line)}
+.sh-site .bk__panel:focus{outline:none}
+.bk[open] .bk__panel{animation:bk-in .3s var(--ease)}
+.bk[open]::backdrop{animation:bk-dim .25s ease-out}
+@keyframes bk-in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes bk-dim{from{opacity:0}to{opacity:1}}
+.bk__head{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;padding:18px 24px 16px;border-bottom:1px solid var(--line)}
+.bk__title{text-align:center}
+.bk__title .sh-label{margin:0}
+.sh-site .bk__title h2{font-size:28px;line-height:1.2}
+.bk__round{width:48px;height:48px;padding:0;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;background:none;color:var(--p3);cursor:pointer;transition:border-color .2s}
+.bk__round:hover{border-color:var(--p1)}
+.bk__body{flex:1;min-height:0;overflow:auto;padding:22px 24px 30px;overscroll-behavior:contain}
+.bk__who{color:var(--p5)}
+.bk__who b,.bk__sum b{color:var(--p3);font-weight:500}
+/* услуги */
+.bk__svc{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:16px;align-items:center;min-height:66px;margin:0 0 8px;padding:10px 18px;border:1px solid var(--line);border-radius:2px;background:var(--p9);cursor:pointer;transition:border-color .2s,background .2s}
+.bk__svc:hover{border-color:var(--p6)}
+.bk__svc:focus-within{outline:2px solid var(--p2);outline-offset:2px}
+.sh-site .bk__svc input:focus-visible{outline:none}
+.bk__svc input{margin:0}
+.bk__svc.is-on{border-color:var(--p1);background:var(--tint)}
+.bk__svc.is-off{opacity:.45;cursor:default}
+.bk__svc-t{color:var(--p3);line-height:1.35}
+.bk__svc-t small{display:block;font-size:16px;color:var(--p5)}
+.bk__svc-p{color:var(--p1);font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* мастера */
+.bk__masters{display:grid;gap:10px}
+.bk__m{display:flex;gap:18px;align-items:center;width:100%;padding:12px;text-align:left;border:1px solid var(--line);border-radius:2px;background:var(--p9);color:var(--p4);font:inherit;cursor:pointer;transition:border-color .2s}
+.bk__m:hover,.bk__m.is-on{border-color:var(--p1)}
+.bk__m-ph{flex:0 0 76px;width:76px;height:95px;object-fit:cover;border-radius:2px;background:var(--p7);display:grid;place-items:center;font:400 30px/1 var(--serif);color:var(--p1)}
+.bk__m-t b{display:block;font:400 23px/1.3 var(--serif);color:var(--p3)}
+.bk__m-t small{display:block;font-size:16px;line-height:1.45;color:var(--p5)}
+.bk__m-t small.sh-gold{color:var(--p1)}
+/* контакты */
+.bk__sum{padding:14px 18px;border:1px solid var(--line);border-radius:2px;background:var(--p9)}
+.bk__sum p{margin:0}
+.bk__sum s{color:var(--p6)}
+.sh-site .bk__sum b.sh-gold{color:var(--p1)}
+.bk__goods{border:1px solid var(--line);border-radius:2px;background:var(--p9)}
+.bk__goods summary{padding:16px 18px;color:var(--p3);cursor:pointer;list-style-position:inside}
+.bk__goods summary::marker{color:var(--p1)}
+.bk__goods[open] summary{border-bottom:1px solid var(--line)}
+.bk__goods>.sh-muted{padding:12px 18px 0}
+.bk__good{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 18px}
+.bk__good>img,.bk__good>i{display:block;width:56px;height:56px;object-fit:cover;border-radius:2px;background:var(--p7)}
+.bk__good>span:not(.sh-qty){color:var(--p3);line-height:1.35}
+.bk__good small{display:block;font-size:15px;color:var(--p5)}
+/* нижняя полоса */
+.bk__bar{display:flex;gap:18px;align-items:center;justify-content:space-between;padding:16px 24px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--p8)}
+.bk__bar>div{min-width:0}
+.bk__bar p{margin:0;font-size:16px;line-height:1.45;color:var(--p3)}
+.bk__bar p::first-letter{text-transform:uppercase}
+.bk__bar p.sh-muted{color:var(--p5)}
+.bk__bar p.sh-err{color:var(--err)}
+.bk__bar .sh-btn{flex:0 0 auto;white-space:nowrap}
+.bk .sh-card,[data-shpil="booking"] .sh-card{margin-bottom:18px}
+
+/* тот же мастер прямо на странице /zapis/ */
+[data-shpil="booking"]{max-width:760px}
+[data-shpil="booking"] .bk__panel{width:100%;height:auto;border:1px solid var(--line);border-radius:2px;scroll-margin-top:18px}
+[data-shpil="booking"] .bk__body{overflow:visible}
+[data-shpil="booking"] .bk__bar{position:sticky;bottom:0;z-index:2}
+
+@media (max-width:760px){
+  .bk{font-size:17px}
+  .bk__panel{width:100%;border-left:0}
+  .bk__head{grid-template-columns:44px minmax(0,1fr) 44px;padding:12px 16px 10px}
+  .bk__round{width:44px;height:44px}
+  .sh-site .bk__title h2{font-size:23px}
+  .bk__body{padding:18px 16px 26px}
+  .bk__svc{gap:12px;padding:10px 14px}
+  .bk__bar{gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .bk__bar .sh-btn{padding:10px 24px}
+  [data-shpil="booking"]{margin:0 -16px}
+  [data-shpil="booking"] noscript>.sh-note{margin:0 16px}
+  [data-shpil="booking"] .bk__panel{border-width:1px 0;border-radius:0}
+}
+@media (prefers-reduced-motion:reduce){.bk[open] .bk__panel,.bk[open]::backdrop{animation:none}}
