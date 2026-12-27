@@ -309,7 +309,10 @@ body.nb-site {
   .nb-sec { padding: 52px 16px !important; }
   .nb-sec--tight { padding: 36px 16px !important; }
   .nb-foot { padding-top: 56px; }
-  .nb-hero { min-height: calc(100svh - 170px); padding: 40px 0 48px !important; }
+  /* поля по бокам: на телефонах 360 и 412 px заголовок упирался в края экрана */
+  .nb-hero { min-height: calc(100svh - 170px); padding: 40px 16px 48px !important; }
+  .nb-hero h1 { text-wrap: balance; }
+  .nb-hero__meta .nb-today { display: inline-block; } /* «сегодня до 23:00» не рвётся посередине */
   .nb-book { padding: 20px 16px; }
   .nb-book__grid { grid-template-columns: 1fr; gap: 14px; }
   .nb-foot__cols { grid-template-columns: 1fr; text-align: center; gap: 24px; }
@@ -329,6 +332,10 @@ body.nb-site {
   .nb-site .menu-toggle-open { padding: 8px; }
 }
 @media (max-width: 360px) { .nb-site .mobile-site-branding .site-title { letter-spacing: .1em; font-size: 15px; } }
+@media (max-width: 340px) {
+  .nb-site .mobile-site-branding .site-title { letter-spacing: .04em; font-size: 14px; }
+  .nb-hero h1 { font-size: 21px !important; }
+}
 
 /* Меню на телефоне: адрес, часы и телефон столбиком — в строку они переносились с «·» в начале строки */
 #mobile-drawer .nb-top { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }

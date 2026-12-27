@@ -265,11 +265,14 @@
     };
 
     // ----- прокрутка → прогресс (с мягким сглаживанием)
+    // Цель всегда ровно на кадре: на ходу соседние кадры смешиваются, а остановились — картинка чёткая.
+    // Без этого остановка между кадрами показывала оба сразу, и кусок торта двоился
     let target = 0, cur = 0, raf = 0, last = 0;
+    const steps = (window.SEQ.images || N) - 1;
     const read = () => {
       const r = hero.getBoundingClientRect();
       const total = hero.offsetHeight - canvas.clientHeight;   // столько сцена «прилипает»
-      target = total > 0 ? clamp(-r.top / total) : 0;
+      target = total > 0 ? Math.round(clamp(-r.top / total) * steps) / steps : 0;
     };
     const tick = (now) => {
       raf = 0;
