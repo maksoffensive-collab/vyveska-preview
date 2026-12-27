@@ -1,10 +1,11 @@
 /* Небосвод, демо-копия (витрина студии «Вывеска»):
    - форма брони без отправки; «сегодня» по настоящей дате (а не по дню выгрузки);
+   - даты акций сдвигаются на целое число недель со дня выгрузки (D.made), поэтому акция на витрине всегда идёт;
    - заявка сохраняется в браузере (localStorage «nebo-demo-v1») и видна в демо-админке, «Заявки на бронь»;
    - блюда и акции, добавленные или изменённые в демо-админке, показываются в меню, на главной и в акциях;
    - телефон, почта и соцсети открывают окно «на настоящем сайте здесь…» с кнопкой «Хочу такой сайт». */
 (() => {
-  const D = {"hours":["12:00–23:00","12:00–23:00","12:00–23:00","12:00–23:00","12:00–00:00","12:00–00:00","12:00–23:00"],"thanks":{"ru":"/spasibo/","en":"/en/thank-you/"},"base":"/vyveska-preview/nebosvod","studio":"/vyveska-preview/vyveska/index.html#tiers"};
+  const D = {"made":"2026-12-27","hours":["12:00–23:00","12:00–23:00","12:00–23:00","12:00–23:00","12:00–00:00","12:00–00:00","12:00–23:00"],"thanks":{"ru":"/spasibo/","en":"/en/thank-you/"},"base":"/vyveska-preview/nebosvod","studio":"/vyveska-preview/vyveska/index.html#tiers"};
   const en = (document.documentElement.lang || '').startsWith('en');
   const tz = 'Europe/Moscow';
   const now = new Date();
@@ -29,6 +30,18 @@
     }
     f.dataset.today = ymd;
     f.dataset.now = hm;
+  });
+
+  // «с 17 декабря 2026 до 28 января 2027» у акций: на столько же недель позже, сколько прошло со дня выгрузки
+  const late = Math.max(0, Math.floor((day(ymd) - day(D.made)) / 6048e5)) * 7;
+  const MON = en ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    : ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  if (late) document.querySelectorAll('.nb-offer__dates').forEach((el) => {
+    el.textContent = el.textContent.replace(/(\d{1,2}) (\S+) (\d{4})/g, (all, d, m, y) => {
+      if (!MON.includes(m)) return all;
+      const t = new Date(Date.UTC(+y, MON.indexOf(m), +d + late, 12));
+      return `${t.getUTCDate()} ${MON[t.getUTCMonth()]} ${t.getUTCFullYear()}`;
+    });
   });
 
   // «сегодня до 23:00» в шапке и на первом экране

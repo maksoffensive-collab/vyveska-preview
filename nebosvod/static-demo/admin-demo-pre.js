@@ -28,6 +28,13 @@
     ? Promise.resolve(new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' } }))
     : f0(input, init));
   if (navigator.sendBeacon) navigator.sendBeacon = () => true;
+  // «сегодня» для формы акции (admin.js берёт его из nbAdmin): настоящий день, а не день, когда снята копия
+  const D = window.NB_DEMO || {};
+  D.today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' }).format(new Date());
+  D.late = D.made ? Math.max(0, Math.floor((Date.parse(D.today) - Date.parse(D.made)) / 6048e5)) * 7 : 0;                     // сколько дней копии, целыми неделями
+  D.add = (ymd, n) => { const t = new Date(ymd + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+  let nb;
+  Object.defineProperty(window, 'nbAdmin', { configurable: true, get: () => nb, set: (v) => { nb = v && v.today ? Object.assign(v, { today: D.today, min: v.min && D.add(v.min, D.late), max: v.max && D.add(v.max, D.late) }) : v; } });
   window.onbeforeunload = null; // WordPress спрашивает «уйти со страницы?» при несохранённых правках — в демо не нужно
   window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true);
 })();

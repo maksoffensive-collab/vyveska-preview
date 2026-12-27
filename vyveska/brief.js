@@ -2,6 +2,9 @@
 (() => {
   const ENDPOINT = 'api/brief.php';
   const TELEGRAM = 'https://t.me/Maxinezf'; // запасной канал, если сервер недоступен
+  // Предел длины ссылки с готовым текстом (русская буква = 6 знаков). t.me отвечает ошибкой после ~4100,
+  // а старые Chrome-браузеры на Windows молча не открывают приложение, если ссылка длиннее 2048.
+  const DRAFT_LIMIT = /Windows/.test(navigator.userAgent) ? 2000 : 4000;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const TIERS = {
@@ -90,6 +93,18 @@
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', onScroll);
     lift();
+  }
+
+  // На первом экране уже есть большая кнопка с той же анкетой, а плавающая на планшете закрывала строку «готово от 7 дней».
+  // Поэтому плавающая появляется, когда первый экран пролистали.
+  const first = document.querySelectorAll('.hero__actions, .hero__facts');
+  if ('IntersectionObserver' in window) {
+    const seen = new Set();
+    const io = new IntersectionObserver((list) => {
+      for (const i of list) i.isIntersecting ? seen.add(i.target) : seen.delete(i.target);
+      root.classList.toggle('is-first', seen.size > 0);
+    });
+    first.forEach((e) => io.observe(e));
   }
 
   /* ---------- Помощники ---------- */
@@ -292,24 +307,59 @@
     }
   };
 
-  // Если сервер недоступен — копируем анкету и открываем Telegram
-  const fallback = async (text) => {
-    await say('Не получилось отправить анкету автоматически. Нажмите кнопку: анкета скопируется, и откроется Telegram — просто вставьте её в сообщение.');
-    const b = chip('Скопировать и открыть Telegram', 'chip--accent');
-    b.onclick = async () => {
+  // Та же анкета короче — если полная не помещается в ссылку
+  const shortText = (contact) => {
+    const f = fieldsForSend();
+    return [
+      'Анкета с сайта',
+      `${f['Бизнес']}: ${f['Название и город']}`,
+      `Нужно: ${f['Нужно на сайте']}`,
+      `Стиль: ${f['Стиль']}; цвета: ${f['Цвета']}`,
+      `Есть: ${f['Уже есть']}`,
+      `Срок: ${f['Сроки']}`,
+      ...(f['Пожелания'] === '—' ? [] : [`Пожелания: ${f['Пожелания']}`]),
+      `${contact.name}, ${contact.contact}`,
+    ].join('\n');
+  };
+
+  // Ссылка, которая открывает чат с уже вставленным текстом
+  const draftLink = (text) => `${TELEGRAM}?text=${encodeURIComponent(text.toWellFormed?.() ?? text)}`;
+
+  // Если сервер недоступен — открываем Telegram с готовой анкетой в поле сообщения.
+  // Анкета ещё и копируется: пригодится, если приложение не подставит текст.
+  const fallback = async (t, contact) => {
+    const full = plainText(t, contact);
+    const link = [full, shortText(contact)].map(draftLink).find((url) => url.length <= DRAFT_LIMIT);
+    await say(link
+      ? 'Остался один шаг. Нажмите кнопку: откроется Telegram, анкета уже будет в поле сообщения. Просто отправьте её.'
+      : 'Остался один шаг. Нажмите кнопку: анкета скопируется, и откроется Telegram. Вставьте её в сообщение и отправьте.');
+    const b = el('a', 'chip chip--accent', link ? 'Открыть Telegram с анкетой →' : 'Скопировать и открыть Telegram →');
+    b.href = link || TELEGRAM;
+    b.target = '_blank';
+    b.rel = 'noopener';
+    b.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(text);
-        b.textContent = 'Скопировано ✓ Открываю Telegram…';
+        await navigator.clipboard.writeText(full);
+        if (!controls.querySelector('.brief-hint')) {
+          controls.append(el('p', 'brief-hint', link
+            ? 'Поле сообщения пустое? Вставьте анкету сами: она уже скопирована.'
+            : 'Анкета скопирована. Вставьте её в сообщение.'));
+          scrollDown();
+        }
       } catch {
+        if (controls.querySelector('.brief-copy')) return;
         const area = el('textarea', 'brief-copy');
-        area.value = text;
+        area.value = full;
         area.readOnly = true;
-        controls.append(area);
-        area.select();
+        area.setAttribute('aria-label', 'Текст анкеты');
+        controls.append(el('p', 'brief-hint', link
+          ? 'Поле сообщения пустое? Скопируйте анкету отсюда:'
+          : 'Скопируйте анкету и вставьте её в сообщение:'), area);
+        scrollDown();
       }
-      window.open(TELEGRAM, '_blank', 'noopener');
-    };
+    });
     controls.replaceChildren(b);
+    scrollDown(); // кнопка закрывает низ переписки — показываем последнюю подсказку
   };
 
   /* ---------- Сценарий ---------- */
@@ -372,13 +422,15 @@
       if (!alive()) return;
       sending.remove();
       setProgress(1);
-      await fallback(plainText(tier, contact));
+      await fallback(tier, contact);
     }
   };
 
   /* ---------- Открыть / закрыть ---------- */
   let started = false;
-  const open = () => {
+  let opener = null;                                   // кнопка, которой открыли: после закрытия фокус вернётся на неё
+  const open = (from) => {
+    opener = from;
     root.classList.add('is-open');
     document.documentElement.classList.add('brief-lock');
     if (!started) { started = true; run(); }
@@ -387,11 +439,12 @@
   const close = () => {
     root.classList.remove('is-open');
     document.documentElement.classList.remove('brief-lock');
-    launcher.focus({ preventScroll: true });
+    (opener !== launcher && opener.getClientRects().length ? opener : launcher).focus({ preventScroll: true });
   };
 
   document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-brief-open]')) { e.preventDefault(); open(); }
+    const from = e.target.closest('[data-brief-open]');
+    if (from) { e.preventDefault(); open(from); }
   });
   root.querySelector('[data-brief-close]').onclick = close;
   root.querySelector('[data-brief-restart]').onclick = () => { started = true; run(); };

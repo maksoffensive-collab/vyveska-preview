@@ -515,6 +515,10 @@ html:not(.js) .anatomy, html:not(.js) .hero__caption, html:not(.js) .hero__hint,
 
 /* телефон боком и низкие окна */
 @media (max-height: 560px) and (min-aspect-ratio: 9/10) {
+  /* экран низкий, и огоньки гирлянды оказываются прямо под шапкой: сверху темнее, чтобы логотип и «Меню» читались */
+  .hero__shade {
+    background: linear-gradient(to bottom, rgba(13, 9, 7, 0.88) 0, rgba(13, 9, 7, 0.8) 15%, rgba(13, 9, 7, 0) 30%, rgba(13, 9, 7, 0) 74%, rgba(19, 14, 12, 0.75) 93%, #130e0c 100%);
+  }
   .hero__brand, .hero__hint { display: none; }
   .callout b { font-size: 21px; }
   .callout span { display: none; }

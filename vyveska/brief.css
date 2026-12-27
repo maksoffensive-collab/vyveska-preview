@@ -22,6 +22,7 @@ button.btn { border: 0; font-family: inherit; cursor: pointer; }
 }
 .brief__launcher:hover { transform: translateY(-2px); }
 .brief.is-open .brief__launcher { opacity: 0; transform: scale(.9); pointer-events: none; }
+.brief.is-first:not(.is-open) .brief__launcher { opacity: 0; visibility: hidden; transform: translateY(12px); transition: transform .25s, opacity .25s, visibility 0s .25s; }
 .brief__pulse { position: relative; width: 9px; height: 9px; border-radius: 50%; background: #1d0711; }
 .brief__pulse::after {
   content: "";
@@ -216,6 +217,7 @@ button.btn { border: 0; font-family: inherit; cursor: pointer; }
 .consent input { margin-top: 2px; accent-color: var(--neon); }
 .consent a { color: var(--neon-soft); text-decoration: underline; }
 .brief-copy { width: 100%; height: 120px; font-size: 13px; resize: none; }
+.brief-hint { width: 100%; font-size: 13px; line-height: 1.4; color: var(--muted); }
 
 /* Карточки стилей с мини-превью */
 .styles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }

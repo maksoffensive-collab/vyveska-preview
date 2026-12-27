@@ -1,6 +1,7 @@
 /* Демо-админка «Небосвода» (витрина студии «Вывеска»): песочница поверх копии экранов простого режима.
    - плашка «Это песочница…» с кнопками «На сайт» и «Сбросить»;
    - ссылки на экраны, которых нет в демо, открывают окно с объяснением;
+   - даты акций и заявок сдвинуты на столько же недель, сколько прошло со дня, когда снята копия (D.made): акция идёт, заявки свежие;
    - фото выбираются с компьютера или телефона (вместо медиатеки WordPress), сжимаются до 900 px;
    - формы не отправляются. Блюдо и акция сохраняются в браузере (localStorage «nebo-demo-v1»),
      появляются в списках админки и на демо-сайте; заявки с демо-сайта видны в «Заявках на бронь». */
@@ -14,6 +15,34 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const price = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
   const page = D.page || '';
+
+  /* 0. Даты на экранах акций и заявок */
+  const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  const two = (n) => String(n).padStart(2, '0');
+  const iso = (y, m, d) => `${y}-${two(m)}-${two(d)}`;
+  // год не написан: берём ближайший к дню копии («пт 01.01» в копии от 27 декабря — это уже следующий год)
+  const near = (m, d) => { const y = +D.made.slice(0, 4); return [y - 1, y, y + 1].map((x) => iso(x, m, d)).sort((a, b) => Math.abs(Date.parse(a) - Date.parse(D.made)) - Math.abs(Date.parse(b) - Date.parse(D.made)))[0]; };
+  const later = (s) => s
+    .replace(/\b(\d{4}-\d\d-\d\d)\b/g, (all) => D.add(all, D.late))
+    .replace(/\b(\d\d)\.(\d\d)\.(\d{4})\b/g, (all, d, m, y) => D.add(iso(y, m, d), D.late).split('-').reverse().join('.'))
+    .replace(/\b(\d\d)\.(\d\d)(?= \d\d:\d\d)/g, (all, d, m) => D.add(near(m, d), D.late).slice(5).split('-').reverse().join('.'))
+    .replace(/\b(\d{1,2}) ([а-я]+)( \d{4})?/g, (all, d, m, y) => {
+      if (!MON.includes(m)) return all;
+      const n = MON.indexOf(m) + 1, [a, b, c] = D.add(y ? iso(+y, n, d) : near(n, d), D.late).split('-');
+      return `${+c} ${MON[b - 1]}${a === D.today.slice(0, 4) ? '' : ' ' + a}`;
+    });
+  if (D.late && /^(akci|zayavk)/.test(page)) {
+    document.title = later(document.title);
+    const box = document.querySelector('#wpbody-content') || document.body, w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) if (/\d/.test(n.data) && !n.parentNode.closest('script, style, textarea')) { const t = later(n.data); if (t !== n.data) n.data = t; }
+    box.querySelectorAll('input[type="date"], input[name="post_title"]').forEach((i) => {
+      ['min', 'max'].forEach((k) => { if (i[k]) i[k] = later(i[k]); });
+      if (i.value) i.value = later(i.value);
+    });
+  }
+  const start = page === 'akciya-novaya' && document.querySelector('[name="_nb_start"]');
+  if (start && start.value) start.value = D.today;                                                                                // новая акция начинается сегодня
+  document.querySelectorAll('[name="_nb_end"]').forEach((i) => i.dispatchEvent(new Event('input', { bubbles: true })));           // пересчитать «Так увидят гости»
 
   /* 1. Плашка песочницы */
   const wrap = document.querySelector('#wpbody-content') || document.body;
