@@ -1,7 +1,8 @@
 /* ============ Вывеска — бот-анкета «Подбор сайта» ============ */
 (() => {
-  const ENDPOINT = 'api/brief.php';
-  const TELEGRAM = 'https://t.me/Maxinezf'; // запасной канал, если сервер недоступен
+  // Обработчик анкет на своём хостинге: <body data-brief="api/brief.php">. Без него анкета с сайта никуда не уходит: сразу открываем Telegram.
+  const endpoint = () => document.body.dataset.brief || '';
+  const TELEGRAM = 'https://t.me/Maxinezf';
   // Предел длины ссылки с готовым текстом (русская буква = 6 знаков). t.me отвечает ошибкой после ~4100,
   // а старые Chrome-браузеры на Windows молча не открывают приложение, если ссылка длиннее 2048.
   const DRAFT_LIMIT = /Windows/.test(navigator.userAgent) ? 2000 : 4000;
@@ -61,12 +62,12 @@
       <span class="brief__pulse" aria-hidden="true"></span>Подобрать сайт
     </button>
     <section class="brief__panel" role="dialog" aria-label="Подбор сайта">
-      <header class="brief__head">
+      <div class="brief__head">
         <span class="logo__mark" aria-hidden="true">В</span>
         <div class="brief__title"><strong>Подбор сайта</strong><span>2 минуты · бесплатный концепт</span></div>
         <button class="brief__icon" type="button" data-brief-restart aria-label="Начать заново" title="Начать заново">↺</button>
         <button class="brief__icon" type="button" data-brief-close aria-label="Закрыть" title="Закрыть">✕</button>
-      </header>
+      </div>
       <div class="brief__progress" aria-hidden="true"><span></span></div>
       <div class="brief__log" aria-live="polite"></div>
       <div class="brief__controls"></div>
@@ -290,11 +291,10 @@
   ].join('\n');
 
   const send = async (payload) => {
-    if (location.protocol === 'file:') throw new Error('Сайт открыт с диска — сервера нет');
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 10000);
     try {
-      const res = await fetch(ENDPOINT, {
+      const res = await fetch(endpoint(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -325,7 +325,7 @@
   // Ссылка, которая открывает чат с уже вставленным текстом
   const draftLink = (text) => `${TELEGRAM}?text=${encodeURIComponent(text.toWellFormed?.() ?? text)}`;
 
-  // Если сервер недоступен — открываем Telegram с готовой анкетой в поле сообщения.
+  // Сервера нет или он недоступен — открываем Telegram с готовой анкетой в поле сообщения.
   // Анкета ещё и копируется: пригодится, если приложение не подставит текст.
   const fallback = async (t, contact) => {
     const full = plainText(t, contact);
@@ -403,6 +403,11 @@
     const contact = await ask({ type: 'contact' });
     if (!alive()) return;
 
+    if (!endpoint()) {
+      setProgress(1);
+      await fallback(tier, contact);
+      return;
+    }
     const sending = await say('Отправляю…', 300);
     try {
       await send({
