@@ -60,7 +60,6 @@
     const SEQ = window.SEQ;
     const N = SEQ.frames;
     const A = SEQ.acts;
-    const poster = hero.querySelector('[data-poster]');
     const brand = hero.querySelector('[data-brand]');
     const hint = hero.querySelector('[data-hint]');
     const loader = hero.querySelector('[data-loader]');
@@ -97,7 +96,7 @@
       return { path, ring, dot, num };
     });
 
-    let mode = '', player = null, sizes = null, calloutW = 260;
+    let mode = '', player = null, sizes = null, calloutW = 260, visible = true;
 
     // точка якоря в кадре f (дробном) — линейно между соседними кадрами
     const anchorAt = (key, f) => {
@@ -119,7 +118,7 @@
     };
 
     const setup = () => {
-      const m = innerWidth / innerHeight < 0.9 ? 'mob' : 'desk';
+      const m = matchMedia('(max-aspect-ratio: 9/10)').matches ? 'mob' : 'desk';   // то же условие у картинки в index.html
       if (m === mode && player) return;
       mode = m;
       if (player) player.destroy();
@@ -127,19 +126,24 @@
       anatomy.classList.toggle('is-mobile', m === 'mob');
       calloutW = 260;
       anatomy.style.setProperty('--callout-w', m === 'mob' ? `${(innerWidth - 56) / 2}px` : '260px');
-      poster.src = `seq/${m}/0001.webp`;
       player = new SeqPlayer(canvas, {
         frames: window.SEQ.images || N,   // картинок может быть больше, чем кадров истории — плавнее
         src: (i) => `seq/${m}/${String(i).padStart(4, '0')}.webp`,
         frameWidth: m === 'desk' ? 1600 : 720,
         frameHeight: m === 'desk' ? 900 : 1280,
         background: '#0d0907',
+        // до первой прокрутки грузим каждый 4-й кадр (телефон: 2,4 МБ вместо 9,6), остальные — когда начали листать;
+        // если у посетителя включена экономия трафика, остаёмся на первой порции
+        hold: 4, lite: !!(navigator.connection && navigator.connection.saveData),
+        blend: 2,   // нож и ягоды летят быстро: далёкие кадры не смешиваем, иначе они двоятся
         onFirstFrame: () => html.classList.add('seq-ready'),
-        onProgress: (loaded, total, failed) => {
-          loader.style.transform = `scaleX(${(loaded + failed) / total})`;
-          loader.classList.toggle('is-done', loaded + failed >= total);
+        onProgress: (loaded, total, failed) => {   // полоска показывает первую порцию: с ней уже можно листать
+          const part = Math.min(1, (loaded + failed) / player.first);
+          loader.style.transform = `scaleX(${part})`;
+          loader.classList.toggle('is-done', part >= 1);
         },
       });
+      if (!visible) player.rest(true);
       measure();
       render(cur);
     };
@@ -284,7 +288,9 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); render(cur); });
     read();
     cur = target;
+    visible = hero.getBoundingClientRect().bottom > 0;   // обновили страницу ниже торта — кадры пока не нужны
     setup();
+    if ('IntersectionObserver' in window) new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; player.rest(!visible); }).observe(hero);
   }
 
   /* ---------- демо-окно вместо чужих мессенджеров ---------- */

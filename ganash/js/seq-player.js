@@ -1,4 +1,4 @@
-/* Ганаш — покадровая анимация по прокрутке (как на страницах Apple).
+/* Покадровая анимация по прокрутке (общий код студии «Вывеска»; тот же плеер — в «Шпиле»: assets/js/site/seq-player.js).
    Полноэкранный <canvas> показывает один из ~200 заранее отрисованных кадров (WebP) в зависимости
    от прокрутки, между соседними кадрами — плавное смешивание. Классический скрипт без модулей
    и зависимостей: работает и с хостинга, и с диска (file://).
@@ -9,11 +9,17 @@
      frameWidth: 1920, frameHeight: 1080,
      fit: 'cover',              // 'cover' — заполнить холст с обрезкой, 'contain' — вписать целиком
      focus: { x: 0.5, y: 0.5 }, // точка кадра, которую держим в центре при обрезке; можно (progress) => ({x, y})
+     offset: 0,                 // ещё опустить кадр на столько CSS-px (у прозрачных кадров сверху остаётся пусто); можно (progress, высота холста, высота кадра) => px
      maxDpr: 2,                 // предел плотности пикселей холста
      concurrency: 10,           // одновременных загрузок (HTTP/2 — задержка на файл важнее скорости канала)
      background: '#130e0c',     // фон до первого кадра и поля в 'contain'; null — прозрачный холст
      crossfade: true,           // смешивать соседние кадры (по умолчанию выкл. при prefers-reduced-motion)
+     blend: 8,                  // смешивать загруженные кадры не дальше друг от друга; при быстром движении в кадре — 2,
+                                // иначе, пока загружена часть кадров, предметы двоятся (вместо этого виден ближайший кадр)
      preDecode: 4,              // сколько кадров впереди декодировать заранее
+     bitmaps: true,             // держать окно кадров как ImageBitmap (рисование 0,5 мс вместо ~16 мс у <img>)
+     hold: 1,                   // пока не листают, грузить только каждый 4-й кадр (hold: 4), остальные — с первой прокруткой; 1 — все сразу
+     lite: false,               // экономия трафика у посетителя: остановиться на первой порции совсем
      onProgress: (loaded, total, failed) => {},
      onFirstFrame: () => {},
    });
@@ -22,18 +28,22 @@
    player.toScreen(nx, ny)  // точка кадра (0…1 от левого верхнего угла) → {x, y} в CSS-px от холста
    player.visibleRect()     // видимая часть кадра {x0, y0, x1, y1} в долях кадра
    player.loaded            // сколько кадров загружено
+   player.first             // сколько кадров в первой порции (см. hold)
+   player.rest(true)        // холст ушёл с экрана: больше не качать; rest(false) — продолжить
    player.destroy()
 
    Размер холста задаёт CSS (например, position: absolute; inset: 0; width: 100%; height: 100%),
    без padding и border. Атрибуты width/height плеер ставит сам: CSS-размер × min(devicePixelRatio, maxDpr).
-   В памяти держим только <img> (сжатые кадры, ~100 КБ); растр браузер хранит и выгружает сам. */
+   В памяти — сжатые <img> всех кадров и ImageBitmap только для окна вокруг позиции (≈15 кадров,
+   не больше родного размера кадра). Замер «Шпиля» 11.11.2026: drawImage(<img>) с масштабом — 16 мс,
+   готового ImageBitmap — 0,5 мс (2 мс при 4x замедлении CPU). */
 (() => {
   'use strict';
 
   const IDLE = 0, LOADING = 1, LOADED = 2, FAILED = 3; // загрузка кадра
   const DECODING = 1, DECODED = 2;                     // декодирование (0 — не начато / отметка снята)
   const AHEAD = 8, BEHIND = 2;                         // окно приоритетной загрузки вокруг текущего кадра (в шагах прохода)
-  const GAP = 8;                                       // смешиваем загруженные кадры не дальше друг от друга
+  const GAP = 8;                                       // дальше стольких кадров соседа для смешивания не ищем
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   // Положение кадра по одной оси: фокус — в центр холста, но без пустых полей;
   // если кадр меньше холста ('contain') — по центру.
@@ -57,7 +67,7 @@
     constructor(canvas, opts) {
       const o = this.opts = Object.assign({
         frames: 1, frameWidth: 1920, frameHeight: 1080, fit: 'cover', focus: { x: 0.5, y: 0.5 },
-        maxDpr: 2, concurrency: 10, background: '#130e0c', preDecode: 4,
+        maxDpr: 2, concurrency: 10, background: '#130e0c', preDecode: 4, bitmaps: true, blend: GAP, hold: 1, lite: false,
       }, opts);
       if (typeof o.src !== 'function') throw new TypeError('SeqPlayer: нужен opts.src(i)');
       if (o.crossfade === undefined) {
@@ -73,7 +83,14 @@
       this._state = new Uint8Array(n);   // IDLE / LOADING / LOADED / FAILED
       this._dec = new Uint8Array(n);     // 0 / DECODING / DECODED
       this._decList = [];                // кадры с ненулевым _dec (их немного — окно вокруг позиции)
+      this._bm = new Array(n);           // ImageBitmap кадров окна (или undefined)
+      this._bmW = 0; this._bmH = 0;      // размер, под который сделаны ImageBitmap
+      // ImageBitmap — только из Blob (fetch): из <img> Chrome масштабирует на главном потоке, а Blob декодирует в фоне.
+      // С диска (file://) fetch запрещён — тогда обычный путь через <img>.
+      this._useBm = !!o.bitmaps && typeof createImageBitmap === 'function' && typeof fetch === 'function' && location.protocol !== 'file:';
+      if (this._useBm && o.preDecode === 4) o.preDecode = 8;   // создание ImageBitmap ~20 мс — окно впереди шире
       ({ order: this._order, steps: this._steps } = coarseToFine(n));
+      this.first = this._steps.filter((s) => s >= o.hold).length;
       this._orderAt = 0;
       this._step = 1;                    // шаг текущего прохода загрузки
       this.loaded = 0;
@@ -90,6 +107,7 @@
       this._first = false;
       this._destroyed = false;
       this._paused = !!document.hidden;
+      this._away = false;                // холст за пределами экрана
 
       this._tick = () => { this._raf = 0; this._render(); };
       this._onResize = () => this.resize();
@@ -149,6 +167,11 @@
       };
     }
 
+    rest(on) {
+      this._away = !!on;
+      if (!on) this._pump();
+    }
+
     destroy() {
       if (this._destroyed) return;
       this._destroyed = true;
@@ -158,23 +181,29 @@
       document.removeEventListener('visibilitychange', this._onVisibility);
       this.canvas.removeEventListener('contextrestored', this._onRestore);
       this._imgs.forEach((img, k) => { // прерываем незавершённые загрузки
-        if (img && this._state[k] === LOADING) { img.onload = img.onerror = null; img.removeAttribute('src'); }
+        if (img && this._state[k] === LOADING) {
+          if (img.abort) img.abort();
+          else { img.onload = img.onerror = null; img.removeAttribute('src'); }
+        }
       });
       this._imgs = [];
       this._decList = [];
+      this._bm.forEach((x) => x && x.close && x.close());
+      this._bm = [];
     }
 
     /* ---------- загрузка ---------- */
 
     _pump() {
-      if (this._destroyed || (this._paused && this._posterDone)) return; // вкладка скрыта — пауза
+      if (this._destroyed || ((this._paused || this._away) && this._posterDone)) return; // вкладка скрыта или холст не виден — пауза
       const limit = this._posterDone ? Math.max(1, this.opts.concurrency | 0) : 1; // сначала только постер
       for (;;) {
         const k = this._next();
+        if (k < 0 || ((!this._moved || this.opts.lite) && this._step < this.opts.hold)) return; // первая порция есть, остальное — когда начнут листать
         // два соседа текущей позиции в текущем проходе — срочные: после прыжка не ждут, пока докачаются
         // дальние кадры, а занимают до двух слотов сверх лимита (и получают высокий приоритет загрузки)
         const urgent = this._moved && Math.abs(k - this._pos) < this._step;
-        if (k < 0 || this._active >= limit + (urgent ? 2 : 0)) return;
+        if (this._active >= limit + (urgent ? 2 : 0)) return;
         this._load(k, urgent);
       }
     }
@@ -199,6 +228,7 @@
     }
 
     _load(k, urgent) {
+      if (this._useBm) return this._loadBlob(k, urgent);
       const img = new Image();
       img.decoding = 'async';
       if (k === 0 || urgent) img.fetchPriority = 'high';
@@ -221,6 +251,25 @@
       img.src = this.opts.src(k + 1) || '';
     }
 
+    _loadBlob(k, urgent) {
+      this._state[k] = LOADING;
+      this._active++;
+      const ctl = new AbortController();
+      this._imgs[k] = { abort: () => ctl.abort() };
+      const done = (blob) => {
+        if (this._destroyed) return;
+        this._active--;
+        this._posterDone = true;
+        if (blob) { this._imgs[k] = blob; this._state[k] = LOADED; this.loaded++; }
+        else { this._imgs[k] = null; this._state[k] = FAILED; this._failed++; }
+        this._pump();
+        if (blob) this._schedule();
+        if (this.opts.onProgress) this.opts.onProgress(this.loaded, this._n, this._failed);
+      };
+      fetch(this.opts.src(k + 1) || '', { priority: k === 0 || urgent ? 'high' : 'auto', signal: ctl.signal })
+        .then((r) => (r.ok ? r.blob() : null)).then(done, () => done(null));
+    }
+
     /* ---------- декодирование ---------- */
 
     // Декодируем кадр в фоне, чтобы drawImage не декодировал его синхронно (рывок прокрутки).
@@ -234,6 +283,20 @@
       };
       this._dec[k] = DECODING;
       this._decList.push(k);
+      if (this._useBm) {
+        if (!this._bmW) { this._dec[k] = 0; this._decList.pop(); return; }
+        const w = this._bmW, h = this._bmH;
+        // старый браузер не умеет уменьшать на ходу — берём кадр в родном размере, уменьшит холст
+        createImageBitmap(img, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }).catch(() => createImageBitmap(img)).then((bm) => {
+          if (this._destroyed || this._dec[k] !== DECODING || w !== this._bmW) { bm.close(); return; }
+          this._bm[k] = bm;
+          ready();
+        }, () => {   // кадр битый — рисуем соседей
+          if (this._destroyed) return;
+          this._state[k] = FAILED; this._imgs[k] = null; this._dec[k] = 0; this.loaded--; this._failed++; this._schedule();
+        });
+        return;
+      }
       if (!img.decode) return ready();
       img.decode().then(ready, () => {
         if (img.naturalWidth) return ready(); // decode() капризничает, но картинка цела — нарисуем как есть
@@ -256,7 +319,10 @@
       const d = this._drawn, dec = this._dec;
       this._decList = this._decList.filter((k) => {
         const keep = (k >= lo - r && k <= hi + r) || k === want || (d && (k === d.a || k === d.b));
-        if (dec[k] === DECODED && !keep) dec[k] = 0;
+        if (dec[k] === DECODED && !keep) {
+          dec[k] = 0;
+          if (this._bm[k]) { this._bm[k].close(); this._bm[k] = undefined; }
+        }
         return dec[k] !== 0;
       });
     }
@@ -296,7 +362,7 @@
       return {
         cw, ch, dw, dh,
         ox: place(cw, dw, f.x == null ? 0.5 : +f.x),
-        oy: place(ch, dh, f.y == null ? 0.5 : +f.y),
+        oy: place(ch, dh, f.y == null ? 0.5 : +f.y) + (typeof o.offset === 'function' ? o.offset(this._progress, ch, dh) : +o.offset || 0),
       };
     }
 
@@ -304,12 +370,24 @@
       if (this._destroyed) return;
       const L = this._layout();
       if (!L) return;
+      if (this._useBm) {
+        const c = this.canvas, sx = c.width / L.cw;
+        const w = Math.min(this.opts.frameWidth, Math.round(L.dw * sx)), h = Math.min(this.opts.frameHeight, Math.round(L.dh * sx));
+        if (Math.abs(w - this._bmW) > 2 || Math.abs(h - this._bmH) > 2) {
+          this._bmW = w; this._bmH = h;
+          this._bm.forEach((x) => x && x.close());
+          this._bm = new Array(this._n);
+          // на экране остаётся нарисованное; отметки снимаем — окно пересоздастся под новый размер
+          for (const k of this._decList) this._dec[k] = 0;
+          this._decList = [];
+        }
+      }
       const n = this._n, pos = this._pos, dec = this._dec;
       const i0 = Math.min(Math.floor(pos), n - 1), i1 = Math.min(i0 + 1, n - 1);
       // Загруженные кадры по обе стороны от позиции. Пока промежуточные докачиваются, смешиваем
       // ближайшие загруженные — прокрутка плавная задолго до полной загрузки.
       let lo = this._scan(i0, -1), hi = i1 > i0 ? this._scan(i1, 1) : -1;
-      if (lo < 0 || hi < 0 || hi - lo > GAP) lo = hi = -1;
+      if (lo < 0 || hi < 0 || hi - lo > this.opts.blend) lo = hi = -1;
       let q = lo >= 0 ? Math.round((pos - lo) / (hi - lo) * 255) : 0; // вес второго кадра, 0…255
       const t = Math.round(pos), s = pos >= t ? 1 : -1;     // ближайший к позиции кадр и «вторая» сторона
       // нужного кадра нет — ближайший загруженный
@@ -338,11 +416,13 @@
       if (a >= 0) {
         const x = L.ox * sx, y = L.oy * sy, w = L.dw * sx, h = L.dh * sy;
         ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(this._imgs[a], x, y, w, h);
-        if (b >= 0) {
+        ctx.imageSmoothingQuality = o.smoothing || 'high';
+        const A = this._useBm ? this._bm[a] : this._imgs[a];
+        const B = b >= 0 ? (this._useBm ? this._bm[b] : this._imgs[b]) : null;
+        if (A) ctx.drawImage(A, x, y, w, h);
+        if (B) {
           ctx.globalAlpha = q / 255;
-          ctx.drawImage(this._imgs[b], x, y, w, h);
+          ctx.drawImage(B, x, y, w, h);
           ctx.globalAlpha = 1;
         }
       }

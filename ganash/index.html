@@ -65,7 +65,10 @@
     <!-- 1. Первый экран: торт по прокрутке (кадры отрисованы в Blender) -->
     <section class="hero" id="top" data-hero>
       <div class="hero__stage">
-        <img class="hero__poster" src="seq/desk/0001.webp" alt="Торт «Наполеон» в крошке с клубникой и голубикой на деревянной подставке" data-poster>
+        <picture>
+          <source media="(max-aspect-ratio: 9/10)" srcset="seq/mob/0001.webp">
+          <img class="hero__poster" src="seq/desk/0001.webp" fetchpriority="high" alt="Торт «Наполеон» в крошке с клубникой и голубикой на деревянной подставке">
+        </picture>
         <canvas class="hero__seq" data-seq aria-hidden="true"></canvas>
         <div class="hero__shade" aria-hidden="true"></div>
 
@@ -334,7 +337,7 @@
   </div>
 
   <script src="js/seq-data.js" defer></script>
-  <script src="js/seq-player.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <script src="js/seq-player.js?v=2" defer></script>
+  <script src="js/main.js?v=2" defer></script>
 </body>
 </html>

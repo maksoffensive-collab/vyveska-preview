@@ -64,7 +64,12 @@ body.nb-site {
 .nb-site :focus-visible { outline: 2px solid var(--nb-gold); outline-offset: 3px; }
 
 /* Шапка */
-.nb-site .site-header .site-header-row-container-inner { background: rgba(11, 16, 29, .78) !important; backdrop-filter: blur(8px); }
+.nb-site .site-header .site-header-row-container-inner { background: rgba(11, 16, 29, .78) !important; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+/* -webkit- нужен айфонам до iOS 18. Где размытия нет совсем, фон плотнее, иначе сквозь шапку видно текст страницы */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nb-site .site-header .site-header-row-container-inner { background: rgba(11, 16, 29, .95) !important; }
+  .nb-site .nb-menu-nav { background: rgba(11, 16, 29, .95); }
+}
 .nb-site .site-top-header-wrap .site-header-row-container-inner { background: rgba(11, 16, 29, .9) !important; border-bottom: 1px solid rgba(216, 184, 120, .12); }
 .nb-site .site-main-header-wrap .site-header-row-container-inner { border-bottom: 1px solid rgba(216, 184, 120, .14); }
 .nb-site .site-branding .site-title { font-family: var(--nb-serif); letter-spacing: .26em; text-transform: uppercase; font-size: 20px; color: var(--nb-candle); }
@@ -204,7 +209,7 @@ body.nb-site {
 :root { --nb-header-h: 81px; }
 @media (max-width: 1024px) { :root { --nb-header-h: 73px; } }
 @media (max-width: 767px) { :root { --nb-header-h: 65px; } }
-.nb-menu-nav { position: sticky; top: var(--nb-header-h); z-index: 4; display: flex; gap: 8px; overflow-x: auto; padding: 12px 0; margin: 0 0 8px; background: rgba(11, 16, 29, .86); backdrop-filter: blur(6px); scrollbar-width: thin; }
+.nb-menu-nav { position: sticky; top: var(--nb-header-h); z-index: 4; display: flex; gap: 8px; overflow-x: auto; padding: 12px 0; margin: 0 0 8px; background: rgba(11, 16, 29, .86); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); scrollbar-width: thin; }
 .nb-menu-nav a { flex: none; padding: 10px 16px; border-radius: 99px; border: 1px solid var(--nb-dusk2); color: var(--nb-text); text-decoration: none; font-size: 16px; min-height: 44px; display: inline-flex; align-items: center; }
 .nb-menu-nav a:hover { border-color: var(--nb-gold); color: var(--nb-gold); }
 .nb-menu-sec { padding-top: 48px; }
