@@ -32,6 +32,8 @@ button.btn { border: 0; font-family: inherit; cursor: pointer; }
   border: 2px solid #1d0711;
   animation: pulse 1.8s ease-out infinite;
 }
+/* Кнопка спрятана — огонёк ждёт. Начатый невидимым, он до конца страницы нагружал бы процессор, а не видеокарту */
+.brief.is-first .brief__pulse::after, .brief.is-open .brief__pulse::after { opacity: 0; animation: none; }
 @keyframes pulse { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.8); opacity: 0; } }
 @keyframes launcher-in { from { opacity: 0; transform: translateY(24px); } }
 

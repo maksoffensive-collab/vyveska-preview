@@ -1,4 +1,4 @@
-/* Покадровая анимация по прокрутке (общий код студии «Вывеска», впервые — «Ганаш»; здесь — бюст «Шпиля»).
+/* Покадровая анимация по прокрутке (общий код студии «Вывеска»; тот же плеер — в «Ганаше»: js/seq-player.js).
    Полноэкранный <canvas> показывает один из ~200 заранее отрисованных кадров (WebP) в зависимости
    от прокрутки, между соседними кадрами — плавное смешивание. Классический скрипт без модулей
    и зависимостей: работает и с хостинга, и с диска (file://).
@@ -14,6 +14,8 @@
      concurrency: 10,           // одновременных загрузок (HTTP/2 — задержка на файл важнее скорости канала)
      background: '#130e0c',     // фон до первого кадра и поля в 'contain'; null — прозрачный холст
      crossfade: true,           // смешивать соседние кадры (по умолчанию выкл. при prefers-reduced-motion)
+     blend: 8,                  // смешивать загруженные кадры не дальше друг от друга; при быстром движении в кадре — 2,
+                                // иначе, пока загружена часть кадров, предметы двоятся (вместо этого виден ближайший кадр)
      preDecode: 4,              // сколько кадров впереди декодировать заранее
      bitmaps: true,             // держать окно кадров как ImageBitmap (рисование 0,5 мс вместо ~16 мс у <img>)
      hold: 1,                   // пока не листают, грузить только каждый 4-й кадр (hold: 4), остальные — с первой прокруткой; 1 — все сразу
@@ -41,7 +43,7 @@
   const IDLE = 0, LOADING = 1, LOADED = 2, FAILED = 3; // загрузка кадра
   const DECODING = 1, DECODED = 2;                     // декодирование (0 — не начато / отметка снята)
   const AHEAD = 8, BEHIND = 2;                         // окно приоритетной загрузки вокруг текущего кадра (в шагах прохода)
-  const GAP = 8;                                       // смешиваем загруженные кадры не дальше друг от друга
+  const GAP = 8;                                       // дальше стольких кадров соседа для смешивания не ищем
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   // Положение кадра по одной оси: фокус — в центр холста, но без пустых полей;
   // если кадр меньше холста ('contain') — по центру.
@@ -65,7 +67,7 @@
     constructor(canvas, opts) {
       const o = this.opts = Object.assign({
         frames: 1, frameWidth: 1920, frameHeight: 1080, fit: 'cover', focus: { x: 0.5, y: 0.5 },
-        maxDpr: 2, concurrency: 10, background: '#130e0c', preDecode: 4, bitmaps: true, hold: 1, lite: false,
+        maxDpr: 2, concurrency: 10, background: '#130e0c', preDecode: 4, bitmaps: true, blend: GAP, hold: 1, lite: false,
       }, opts);
       if (typeof o.src !== 'function') throw new TypeError('SeqPlayer: нужен opts.src(i)');
       if (o.crossfade === undefined) {
@@ -284,7 +286,8 @@
       if (this._useBm) {
         if (!this._bmW) { this._dec[k] = 0; this._decList.pop(); return; }
         const w = this._bmW, h = this._bmH;
-        createImageBitmap(img, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }).then((bm) => {
+        // старый браузер не умеет уменьшать на ходу — берём кадр в родном размере, уменьшит холст
+        createImageBitmap(img, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }).catch(() => createImageBitmap(img)).then((bm) => {
           if (this._destroyed || this._dec[k] !== DECODING || w !== this._bmW) { bm.close(); return; }
           this._bm[k] = bm;
           ready();
@@ -384,7 +387,7 @@
       // Загруженные кадры по обе стороны от позиции. Пока промежуточные докачиваются, смешиваем
       // ближайшие загруженные — прокрутка плавная задолго до полной загрузки.
       let lo = this._scan(i0, -1), hi = i1 > i0 ? this._scan(i1, 1) : -1;
-      if (lo < 0 || hi < 0 || hi - lo > GAP) lo = hi = -1;
+      if (lo < 0 || hi < 0 || hi - lo > this.opts.blend) lo = hi = -1;
       let q = lo >= 0 ? Math.round((pos - lo) / (hi - lo) * 255) : 0; // вес второго кадра, 0…255
       const t = Math.round(pos), s = pos >= t ? 1 : -1;     // ближайший к позиции кадр и «вторая» сторона
       // нужного кадра нет — ближайший загруженный

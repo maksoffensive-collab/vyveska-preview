@@ -287,7 +287,7 @@ a { color: inherit; text-decoration: none; }
   box-shadow: 0 0 8px var(--neon);
   animation: drip 2s var(--ease) infinite;
 }
-@keyframes drip { to { top: 100%; } }
+@keyframes drip { to { transform: translateY(350%); } }
 
 .js [data-hero-in] { opacity: 0; transform: translateY(24px); }
 
@@ -343,7 +343,9 @@ a { color: inherit; text-decoration: none; }
   color: #fff0f2;
   text-shadow: 0 0 .03em #fff, 0 0 .12em #ff3b55, 0 0 .3em #ff3b55, 0 0 .6em rgba(255, 59, 85, .6);
   animation: buzz 3s infinite;
+  will-change: opacity;
 }
+.js .manifest__alarm.is-away { animation-play-state: paused; will-change: auto; }
 @keyframes buzz {
   0%, 18%, 22%, 54%, 58%, 100% { opacity: 1; }
   20%, 56% { opacity: .35; }

@@ -63,6 +63,27 @@
   gsap.registerPlugin(ScrollTrigger);
   ScrollTrigger.config({ ignoreMobileResize: true });
 
+  /* ---------- Отдых: никто не листает — страница не работает и телефон не греется ---------- */
+  // ScrollTrigger без остановки крутит пустой requestAnimationFrame: так он обходит старую ошибку Firefox при прокрутке.
+  // Оставляем этот круг только на время прокрутки и секунду после неё.
+  const raf = window.requestAnimationFrame.bind(window);
+  let resting = true, parked = null, restTimer = 0;
+  window.requestAnimationFrame = (f) => {
+    if (!resting || f.name !== '_rafBugFix') return raf(f);
+    parked = f;
+    return 0;
+  };
+  addEventListener('scroll', () => {
+    resting = false;
+    clearTimeout(restTimer);
+    restTimer = setTimeout(() => { resting = true; }, 1000);
+    if (parked) raf(parked);
+    parked = null;
+  }, { passive: true });
+  // Бесконечное движение идёт, только пока его видно (полоска в 24 px у края не считается: букв в ней ещё нет)
+  const whileSeen = (el, set) =>
+    new IntersectionObserver((list) => set(list[list.length - 1].isIntersecting), { rootMargin: '-24px 0px' }).observe(el);
+
   // Мигание неона: on/off по шаблону, в конце — включено
   const setOn = (els, on) => els.forEach((el) => el.classList.toggle('is-off', !on));
   const flicker = (tl, els, at, pattern = [[0, 1], [0.05, 0], [0.1, 1], [0.17, 0], [0.32, 1]]) =>
@@ -74,9 +95,13 @@
 
   // Одна «трубка» иногда барахлит — как у настоящей вывески (после того, как вывеска загорелась)
   const broken = tubes[5];
+  let heroSeen = true;
+  whileSeen(hero, (on) => { heroSeen = on; });
   const glitch = () => {
-    const tl = gsap.timeline({ onComplete: () => gsap.delayedCall(gsap.utils.random(3, 7), glitch) });
-    flicker(tl, broken, 0, [[0, 0], [0.07, 1], [0.12, 0], [0.24, 1]]);
+    // ждём обычным таймером: с gsap.delayedCall часы GSAP не засыпают
+    const again = () => setTimeout(glitch, gsap.utils.random(3000, 7000));
+    if (!heroSeen) return again();
+    flicker(gsap.timeline({ onComplete: again }), broken, 0, [[0, 0], [0.07, 1], [0.12, 0], [0.24, 1]]);
   };
 
   const intro = gsap.timeline({ paused: true });
@@ -112,6 +137,7 @@
 
   /* ---------- 2. Бегущая строка ускоряется от скролла ---------- */
   const loop = gsap.to('[data-marquee]', { xPercent: -50, ease: 'none', duration: 32, repeat: -1 });
+  whileSeen($('.marquee'), (on) => loop.paused(!on));
   ScrollTrigger.create({
     onUpdate: (self) => {
       const boost = 1 + Math.min(Math.abs(self.getVelocity()) / 350, 6);
@@ -144,6 +170,7 @@
   const words = $$('.w', manifest);
   const alarm = $('[data-alarm]');
   const alarmAt = (words.indexOf(alarm) + 1) / words.length;
+  whileSeen(alarm, (on) => alarm.classList.toggle('is-away', !on));
 
   const mm = gsap.matchMedia();
   mm.add({ desktop: '(min-width: 768px)', mobile: '(max-width: 767px)' }, (ctx) => {
